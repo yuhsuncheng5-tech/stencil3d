@@ -1,150 +1,167 @@
-# Stencil3D — Project Specification
-Version 2.0 (S7 only) | Parallel Programming Final Project
+# Stencil3D
 
-## 1. Scope and responsibilities
-Implement the same explicit 3D diffusion solver on multi-core/multi-node CPU, one CUDA GPU, and two CUDA GPUs. The research question is how spatiotemporal blocking reduces data movement across memory hierarchies. Speedup is a hypothesis, not a requirement. Each member owns a backend and contributes baseline, optimized implementation, correctness tests, ablations and profiling.
+**High-Performance 3D Reaction-Diffusion Solver**
 
-| Owner | Main method | Platform |
+Parallel Programming Final Project · Specification v3.0
+
+## 1. Scope
+
+Solve the same three-dimensional Gray–Scott system with a multicore CPU backend, a single CUDA GPU backend, and a staged CPU–GPU backend on one node. The research question is how architecture-aware spatiotemporal blocking reduces data movement for a coupled two-field stencil. All backends share the numerical contract, test cases, timing, and judge.
+
+| Owner | First optimization milestone | Main research target |
 |---|---|---|
-| A | Wavefront Diamond Temporal Blocking | Nova, MPI + OpenMP |
-| B | Register/shared-memory hybrid temporal blocking (AN5D-inspired) | GPU4, one RTX 5090 |
-| C | Wide-halo temporal blocking + communication overlap | GPU4, two RTX 5090 |
+| A · Multicore CPU | OpenMP, SIMD, fused updates, cache blocking | Two-field wavefront diamond blocking, compared with overlapped tiles |
+| B · Single GPU | Fused kernel, 2.5D tiling, register sliding window | Hybrid register/shared-memory temporal blocking and profile-guided dispatch |
+| C · Staged CPU–GPU | Synchronous handoff between CPU and GPU tile stages | Host-resident tiling, tuned CPU/GPU work split and temporal depth |
 
-GPU4 allocation limit: two GPUs and four allocated CPUs per job; verify physical core binding, job duration and concurrent job limits before submitting. Nova allocation and GPU peer access remain unverified. Do not assume NVLink or access to all host cores. Use `sinfo`, `scontrol show job`, `lscpu`, `nvidia-smi topo -m`, and a peer-access probe inside an allocation.
+The scalar C++ and naive CUDA implementations are the shared FP32 baselines. Optimized kernels and the staged CPU–GPU solver are project milestones. Profile on the assigned hardware within the actual CPU, GPU, and job-time allocation. Record the allocated CPU core count and usable GPU memory.
 
 ## 2. Numerical contract
-All backends use Jacobi (out-of-place) updates on a uniform Cartesian grid. The underlying equation is u_t = alpha * Laplacian(u). Let r = alpha*dt/h^2 = 0.1. For every interior point, compute the weighted sum of old values using the following coefficients. All coefficients are fixed; no in-place Gauss-Seidel updates.
 
-$$u^{n+1}_{i,j,k}=0.4u^n_{i,j,k}+0.1\sum_{q\in N_1}u^n_q$$
+The Gray–Scott model evolves two scalar fields, $U$ and $V$.
 
-![S7](docs/figures/stencils.svg)
+$$
+\partial_t U = D_U \nabla^2 U - UV^2 + F(1-U), \qquad
+\partial_t V = D_V \nabla^2 V + UV^2 - (F+k)V.
+$$
 
-S7 reads the six axis neighbors at distance one. Stability requires $0\le r\le 1/6$; r=0.1. Freeze the outermost layer on all six physical faces to its initial value. The deterministic FP32 initial field is in [0,1), seed 42. Advance exactly the requested steps. Internal partition boundaries are not physical boundaries.
+Let $S(W)$ be the sum of the six distance-one axial neighbors of $W$ and let $r_W = D_W\Delta t/h^2$. Forward Euler uses the 3D S7 Laplacian to advance both fields.
 
-## 3. Shared backend interface
-Executable protocol (all backends):
+$$
+\begin{aligned}
+q &= U^n (V^n)^2, \\
+U^{n+1} &= U^n + r_U[S(U^n)-6U^n] + \Delta t[F(1-U^n)-q], \\
+V^{n+1} &= V^n + r_V[S(V^n)-6V^n] + \Delta t[q-(F+k)V^n].
+\end{aligned}
+$$
+
+| Parameter | Benchmark value |
+|---|---:|
+| Grid spacing $h$ and time step $\Delta t$ | 1 each |
+| Diffusion $D_U$, $D_V$ | 0.16, 0.08 |
+| Feed $F$ and kill $k$ | 0.035, 0.062 |
+
+Both updates read the same old time level. Initialize both time buffers with the input, write both interior fields, and swap the buffer pairs after a timestep. Preserve the initial values of both fields on the outermost layer of all six physical faces. Subdomain interfaces exchange halo values at the correct time level. Execute exactly the requested step count, including zero steps. Baselines use FP32 state and arithmetic; each backend may use its usual FP32 FMA contraction. The update has no clipping or early termination. The linear diffusion bound $r_W \le 1/6$ is a check on the diffusion terms. The coupled explicit update is validated on the benchmark parameters and long runs.
+
+![Six axial neighbors of the S7 stencil](docs/figures/stencils.svg)
+
+### Deterministic benchmark input
+
+The background is $(U,V)=(1,0)$. For each axis of length $d$, the center box satisfies $|i-\lfloor d/2\rfloor|<\max(1,\lfloor d/10\rfloor)$, where $i$ is the coordinate along that axis. Inside the box, set $(U,V)=(0.5-\eta,0.25+\eta)$. The generator derives $0\le\eta<0.02$ from the case seed and the 64-bit flat index and writes FP32 values. Files represent a prescribed initial condition for performance and correctness experiments.
+
+## 3. Executable and file contract
+
+```text
+backend GS NX NY NZ STEPS INPUT OUTPUT fp32
 ```
-backend OP NX NY NZ STEPS INPUT OUTPUT fp32
-```
-OP must be S7. Dimensions are X,Y,Z. Input and output are raw little-endian IEEE FP32, x contiguous, index = (z*NY+y)*NX+x, no header, including fixed boundaries. The reference accepts fp64 output and reads the same FP32 input. Use 64-bit offsets. Output must be the final global field in original order. Exit nonzero on failure. Print `TIME_MS=<positive milliseconds>` once, measuring solver only: include all time steps, halo exchange, packing and synchronization; exclude file I/O, initialization, allocation and initial/final host-device copies. Synchronize before stopping the timer. Report end-to-end time separately if desired. Runner falls back to wall time if timing is absent; do not compare mixed timing scopes. STENCIL_DEVICES is set by the runner (1 or 2). MPI launchers may be wrapped in an executable shell script forwarding all arguments. Only one rank writes output and timing.
 
-Local GPU interface (team contract; implement in GPU backend): GridDesc and Region in include/stencil.hpp describe strides in elements, allocated local dimensions and halo width. Regions are half-open local coordinates. Agree on halo origin and global offsets before integration. Suggested functions `stencil_step(in,out,grid,region,op,stream)` and `stencil_temporal(in,out,grid,region,op,steps,stream)`. Temporal calls require valid input dependency cones and write only the requested valid region. Caller manages buffer parity, events and physical boundaries. C may use B's naive kernel before optimization is complete.
+- `GS` selects Gray–Scott with the fixed parameters above. All dimensions are at least 3 and `STEPS` is nonnegative.
+- Let `N = NX * NY * NZ`. The file contains `N` values of `U` followed by `N` values of `V`, including physical boundaries. Each field has `x` contiguous and index `(z * NY + y) * NX + x`. Use 64-bit offsets. The binary is little-endian IEEE floating-point with no header.
+- Input and candidate output are FP32, `8*N` bytes each. The reference also accepts `fp64` for `16*N` bytes of output. It always reads the same FP32 input.
+- Print one `TIME_MS=<positive milliseconds>` after success. Include kernel launches, staging, host–device transfers **inside** the timestep or tile schedule, and final synchronization. Exclude allocation, initialization, file I/O, and one-time transfers outside the schedule. Exit nonzero on failure.
 
-## 4. CPU roadmap
-Required: serial baseline; OpenMP static spatial decomposition; MPI slab decomposition with nonblocking halo exchange; aligned x-major layout, SIMD and spatial cache blocking; overlapped temporal tiles. Main research: wavefront diamond blocking, compare with redundant overlapped tiles, tune thread groups and temporal depth. Low-level experiments: compiler vectorization versus AVX2/AVX-512 intrinsics, FMA, unroll, cache tile dimensions, padding, affinity, static versus dynamic scheduling, non-temporal stores (may hurt reuse). Optional: heterogeneous core scheduling, FP64 and reduced-precision storage. Measure DRAM bytes, cache misses, SIMD throughput and MPI wait time. Compare 1 core, multiple cores and multiple nodes where permitted. Keep a spatial-only fallback.
+For integration between B and C, use `GridDesc` and `Region` in `include/stencil.hpp` for local strides, halo width, and half-open regions. Agree on the tile origin and global offsets, and pass separate old/new U and V pointers and the CUDA stream. The caller manages transfers, events, physical boundaries, and buffer parity. A temporal kernel reads a valid dependency region and writes only the requested tile core.
 
-## 5. Single GPU roadmap
-Required: naive coalesced Jacobi; 3D shared tile baseline; 2.5D XY-plane tile with Z streaming; register sliding window; overlapped multi-step temporal tile. Main research: AN5D-inspired register/shared-memory reuse; optional EBISU-inspired deeper temporal blocking. Do not require full paper framework reproduction.
+## 4. Implementations and optimization
 
-| Layer | Candidates |
+### Scalar and naive CUDA baselines
+
+The sequential baseline walks Z, Y, and contiguous X with one thread. The CUDA baseline uses 256 threads per block, a grid-stride loop, and one fused update kernel launch per timestep. One logical thread computes both fields at the same point from global-memory input and reuses $q$. Each implementation holds two generations of two fields. The CUDA data stays on the device between the initial upload and the final download.
+
+### Multicore CPU
+
+Parallelize independent spatial tiles with OpenMP and vectorize the contiguous X loop. Compare fused SIMD updates, tile sizes, alignment, affinity, and SoA versus alternative layouts. Use an overlapped temporal tile as a control before attempting wavefront diamond scheduling. Measure cache misses, DRAM traffic, and scaling from one core. MPI slabs and node scaling are extensions when allocations permit.
+
+### Single GPU
+
+| Kernel family | Main design variables |
 |---|---|
-| Global memory | scalar/float2/float4, aligned coalescing, L2 reuse |
-| Global to shared | synchronous vs cp.async, one/two stages |
-| Shared | XY tiles 32x4, 32x8, 32x16; halo load; padding/swizzle |
-| Registers | Z sliding window, unroll, 1/2/4 outputs per thread |
-| Warp | shuffle for X neighbors, compare shared loads |
-| Scheduling | 128/256/512 threads, register pressure, occupancy |
-| Temporal | depths 1/2/4/8, shrinking valid region, redundant work |
-| Precision | FP32 required; FP16/BF16 storage + FP32 arithmetic optional |
+| Direct fused SIMT | Launch geometry, coalescing, small-grid overhead |
+| Shared-memory spatial tiling | XY/XYZ tile shape, halo loads, shared-memory footprint |
+| 2.5D register streaming | Streaming axis, sliding window, registers per thread |
+| Overlapped temporal tiling | Temporal depth, work on expanded halos, boundary and tail handling |
+| Hybrid temporal blocking | Register/shared placement of both fields, pipeline stages, occupancy |
 
-Use profiling to select candidates rather than exhaustive Cartesian search. Measure DRAM bytes/update, L2 hit rate, shared bank conflicts, registers/thread, occupancy and stall reasons. Tensor Core mapping is optional only after evidence of a compute bottleneck. Reduced precision is a separate experiment, not a replacement for FP32 correctness. Final output remains FP32; report error against FP64 reference at 10/100/500 steps. No relaxed official tolerance.
+Compare separate diffusion/reaction kernels with the fused baseline if measuring fusion in isolation. Profile DRAM bytes, cache hit rates, registers, spills, shared-memory traffic, and occupancy. Use representative small, irregular, asymmetric, and long cases to choose which kernel families and configurations to retain. Tune tile shape and temporal depth within register and shared-memory limits, then dispatch by grid shape, working set, and step count. Persistent execution, deep software pipelines, and mixed-precision storage are optional research. Evaluate them against the same FP64 reference and retain the FP32 baseline.
 
-## 6. Multi-GPU roadmap
-Required: two-device Z slab decomposition, synchronous host-staged halo exchange, pinned buffers, asynchronous copies and events, interior/boundary overlap. Main research: wide halo with temporal depth T, partition orientation and communication-aware scheduling. For radius R, exchange R*T layers before advancing T steps independently; shrink the valid region each step, including remainder steps. For a Z slab the halo is contiguous in x-major layout. Never overwrite a send buffer before transfer completes. Exchange the correct time level, not stale halos. Use a single-GPU kernel from B and separate orchestration.
+### Staged CPU–GPU
 
-Optional: CUDA P2P if supported, NCCL send/recv or CUDA-aware MPI, double-buffered halo, pipeline, X/Y partitions with packing, unequal partition, reduced-precision halo (separate accuracy experiment). Do not require all transports. Measure bidirectional bandwidth and latency, packing, exposed communication, total solver time and strong/weak scaling. Wide halos reduce message count, not necessarily bytes: model communication as messages*latency + bytes/bandwidth plus redundant work. Two GPUs permit 1-to-2 scaling only.
+Keep two global time levels in host RAM and use device buffers for one tile at a time. Start with depth $T=1$ and contiguous Z tiles. The CPU computes its assigned tiles, prepares both input fields for the remaining tiles, and dispatches them to B's kernel on one GPU. The GPU returns only the updated cores, which the CPU joins with its own results. Each tile reads the same old host time level and writes a disjoint core of the next time level. Swap host buffers only after every core is committed.
 
-## 7. Benchmark design
-GIRIH-inspired synthetic S7 suite. The exact 60 cases are in benchmark/cases.json. IDs are ordered by shape then step count within each category.
+![Synchronous CPU and GPU tile handoff](docs/figures/halo.svg)
 
-| Category | IDs | Shapes | Steps | Count |
-|---|---|---|---|---:|
-| Regular | R01–R24 | 32,64,128,256,512,768 cubed | 1,10,100,101 | 24 |
-| Irregular | I01–I12 | Six irregular shapes in manifest | 17,65 | 12 |
-| Asymmetric | A01–A12 | Six axis permutations in manifest | 10,100 | 12 |
-| Long | L01–L06 | 64,128,256 cubed | 500,1000 | 6 |
-| Capacity | C01–C06 | 1024 cubed,1536 cubed,2048x1024x2048 | 1,10 | 6 |
+For a batch of depth $d=\min(T,\text{steps remaining})$, load each tile core plus a $d$-cell dependency margin in both fields, clipped to the global grid. Each local step shrinks the valid region by one cell where it meets another tile. Preserve fixed physical faces throughout. The same rules apply to CPU and GPU tiles. For a GPU tile with $E$ points in the expanded input and $I$ points returned in its core, the FP32 transport is $8E$ bytes H2D and $8I$ bytes D2H, excluding overhead. A GPU tile's two local time levels need up to $16E$ bytes before staging overhead.
 
-Smoke 6, development 18, full 60 (54 by default), profiling 6, precision 9, scaling 9. Capacity cases are opt-in. Largest cases require 32 GiB FP32 ping-pong, 64 GiB FP64 reference RAM, and 48 GiB cached input/reference disk before overhead. Not suitable for a single 32 GB GPU. Check allocation and disk space before generating large cases. No binary inputs are committed.
+Compare the synchronous handoff with pinned staging, configurable tile sizes and work shares, and optional double buffering to overlap adjacent tile transfers and computation. Measure CPU pack and compute, H2D/D2H, GPU kernel, commit, and end-to-end solver time. Compare with the CPU-only backend and the device-resident GPU backend when the workload fits. Keep the full host and reference RAM budgets explicit for grids beyond GPU memory.
 
-## 8. Correctness and judge
-Reference uses double arithmetic and double state throughout, with optional OpenMP across independent spatial points. Candidate output is FP32. Judge streams chunks of up to 2^20 elements; checks exact byte length and finite values, then relative L2 <= 2e-5 and maximum absolute error <= 5e-5 + 2e-5*max(abs(reference)). These are provisional engineering tolerances, not proven error bounds; calibrate with independent FP32 implementations before freezing. ERR/TOL is the maximum of the two normalized errors. SHA-256 validates cached reference integrity and provenance; it is not a floating-point correctness criterion. Different precision or FMA order can change hashes. No hash-only acceptance. For independent numerical checks use constant-field preservation, a sine eigenmode with homogeneous boundaries for S7, and small-grid hand calculations. The provided runner uses reference comparison; analytical checks are team extensions.
+![Example of two staged GPU tiles overlapped with separate buffers](docs/figures/overlap.svg)
 
-## 9. Build and usage
-Requirements: Linux little-endian host, C++17 compiler, CMake >=3.16, Python 3 and NumPy. OpenMP optional. CUDA/MPI backends are team implementations, not included in starter. Run from repository root.
-```
+## 5. Benchmark cases and memory
+
+The 60 geometries and step counts are listed in `benchmark/cases.json`. The IDs carry over to the new workload. Caches and timings for the older heat-equation suite belong to that workload.
+
+| Category | IDs | Geometry | Steps |
+|---|---|---|---|
+| Regular | R01–R24 | 32³, 64³, 128³, 256³, 512³, 768³ | 1, 10, 100, 101 |
+| Irregular | I01–I12 | Six irregular shapes | 17, 65 |
+| Asymmetric | A01–A12 | Six axis permutations | 10, 100 |
+| Long | L01–L06 | 64³, 128³, 256³ | 500, 1000 |
+| Capacity | C01–C06 | 1024³, 1536³, 2048×1024×2048 | 1, 10 |
+
+Smoke has 6 cases, development 18, profiling 6, precision 9, scaling 9, and full 60. Use scaling for CPU thread counts and CPU/GPU work-share and transfer experiments. Full runs skip capacity cases by default. Use `--include-capacity` or select a capacity case explicitly after sizing the job.
+
+| Shape | Two FP32 time levels | Two FP64 time levels | Cached input and FP64 answer |
+|---|---:|---:|---:|
+| 768³ | 6.75 GiB | 13.5 GiB | 10.125 GiB |
+| 1024³ | 16 GiB | 32 GiB | 24 GiB |
+| 1536³ | 54 GiB | 108 GiB | 81 GiB |
+| 2048×1024×2048 | 64 GiB | 128 GiB | 96 GiB |
+
+Allow additional working space for the candidate file, temporary cache files, program overhead, and staged GPU tiles. The device-resident baseline requires all four FP32 field arrays to fit on one GPU. The staged solver can target cases beyond device memory when host RAM holds both global FP32 time levels and the FP64 answer can be generated separately.
+
+## 6. Correctness
+
+The reference independently evaluates the two S7 Laplacians with FP64 arithmetic and keeps FP64 state for official comparisons. The optional `reference_omp` parallelizes its spatial loops. The reference's `fp32` mode rounds each time level to FP32 and is for diagnostics. The native scalar executable is the CPU performance baseline.
+
+The judge checks exact lengths and finite values, then streams U and V separately. Both checks must pass for each field with reference values $w$ and error $e$.
+
+$$
+\operatorname{RMS}(e) \le 2\times10^{-6}+2\times10^{-5}\operatorname{RMS}(w),
+\qquad
+\max |e| \le 1.5\times10^{-4}+2\times10^{-5}\max |w|.
+$$
+
+`err_tol` is the worst error-to-limit ratio across both metrics and both fields. The absolute RMS term covers nearly zero fields. Relative L2 is also reported and is undefined for a zero reference norm with nonzero error. The tolerance is an engineering threshold for this workload. Check native FP32 results on the target GPU before freezing it across architectures. Cached file hashes track provenance and integrity. They do not decide numerical correctness.
+
+Recommended independent checks include the $(1,0)$ equilibrium, a hand-calculated single interior point, exact boundary preservation, zero steps, odd and even steps, and the long cases that expose cumulative FP32 error.
+
+## 7. Build and run
+
+Use a little-endian host with C++17, CMake 3.16 or later, Python 3, and NumPy. CUDA requires a compatible toolkit and C++ host compiler. OpenMP is optional.
+
+```bash
 python3 -m pip install numpy
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build -j 4
 python3 benchmark/runner.py list
-python3 benchmark/generate.py --case R01
-python3 benchmark/runner.py reference --case R01
-python3 benchmark/runner.py run --backend serial --suite smoke
-python3 benchmark/runner.py run --backend gpu --exe build/gpu --suite smoke
-python3 benchmark/runner.py run --backend multi_gpu --exe build/multi_gpu --devices 2 --suite scaling
-python3 benchmark/runner.py run --backend cpu --exe build/cpu --case R05 --repeat 5
-python3 benchmark/runner.py summary
+python3 benchmark/runner.py run --suite smoke
+python3 benchmark/runner.py run --backend gpu --suite smoke
+python3 benchmark/runner.py run --backend sequential --case L02 --repeat 5
 ```
-Use --reference-exe build/reference_omp with OMP_NUM_THREADS set to the allocated CPU count for large reference generation. Reference generation can exceed job time limits; prepare it separately. Use --data and --results to isolate concurrent jobs; never share writable cache/output directories concurrently. --timeout is candidate wall timeout (default 300s), --reference-timeout is reference wall timeout (default 3600s); set below actual allocation limits. TIMEOUT is not a performance failure threshold. --include-capacity enables C01–C06 in full. --case C01 also enables it explicitly. Runner emits JSON lines and writes JSON/CSV after each case. AC/WA/ERROR/TIMEOUT/SKIP_CAPACITY are explicit statuses. Candidate output is deleted after comparison. To preserve output, invoke backend directly and use `python3 benchmark/judge.py REF OUTPUT --n N`. Reference cache includes input, executable and generator fingerprints and output SHA-256. No parallel writes to one cache directory.
 
-## 10. Experimental protocol
-Report median of at least five independent runs after warmup (warmup separately), same case and precision, hardware allocation, compiler flags and timing scope. Effective GStencil/s = (NX-2R)*(NY-2R)*(NZ-2R)*steps / seconds / 1e9. Do not count redundant halo updates. Compare each optimization against previous version and naive baseline. Report DRAM bytes per effective update and measured bandwidth; S7 single-step idealized FP32 traffic is 8 bytes/update, not a universal bound with cache or temporal reuse. Strong scaling uses fixed global shape; weak scaling increases global volume with device count at fixed local volume (add paired runs outside official suite if needed). Report speedup and efficiency; compare CPU/GPU only on identical numerical contract. Record failed experiments and resource limitations.
+The executables are `reference`, `reference_omp`, `sequential`, and `gpu` when CUDA is available. Use `-DSTENCIL_ENABLE_CUDA=OFF` for CPU-only builds or `-DCMAKE_CUDA_ARCHITECTURES=120` for RTX 5090 when the toolkit supports it. Pass `--exe` and `--reference-exe` for executables elsewhere, including multi-config build directories. To generate input alone, use `python3 benchmark/generate.py --case R01`.
 
-## 11. Milestones and integration
-Phase 0: shared contract, reference, smoke, naive backends. Phase 1: spatial optimization and halo baseline. Phase 2: SIMD/register reuse and overlap. Phase 3: temporal blocking on all platforms. Phase 4: diamond/AN5D-inspired/wide-halo tuning. Phase 5 optional: mixed precision, deeper blocking and transport comparisons. Commit source and small result summaries; exclude build/data/results by default. Use separate branches and pull requests; agree on interface changes before merging. Do not claim speedups until measured.
+Use `--reference-exe build/reference_omp` and set `OMP_NUM_THREADS` to the allocated core count for large references. The runner stores caches under `data/gray-scott` and JSON/CSV results under `results/gray-scott` by default. Use separate `--data` and `--results` paths for concurrent jobs. Use `--timeout` and `--reference-timeout` to fit the job allocation. Direct invocation preserves a candidate output for `python3 benchmark/judge.py REF CANDIDATE --n N`, with `N` the point count of one field. The runner's `summary` action prints a saved JSON result.
 
-## 12. References
-- StencilProbe: https://github.com/shoaibkamil/stencilprobe
-- GIRIH: https://github.com/ecrc/girih
-- Malas et al., Multicore-Optimized Wavefront Diamond Blocking: https://arxiv.org/abs/1410.3060
-- AN5D, Automated Stencil Framework for High-Degree Temporal Blocking on GPUs: https://arxiv.org/abs/2001.01473
-- EBISU, Revisiting Temporal Blocking Stencil Optimizations: https://arxiv.org/abs/2305.07390
-- NVIDIA multi-GPU programming models: https://github.com/NVIDIA/multi-gpu-programming-models
-- CUDA programming guide: https://docs.nvidia.com/cuda/cuda-c-programming-guide/
-- NCCL user guide: https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/
-- Rodinia (optional application benchmark): https://rodinia.cs.virginia.edu/
+## 8. Experimental protocol
 
-These are implementation starting points, not claims of reproduced performance. External repositories and paper implementations have not been built or verified on the course cluster. Cite upstream code and respect its license if reused.
+- Report the median of at least five timed runs after warmup. Record the hardware, allocation, compiler flags, case, precision, and timing scope. Use the same scope within each comparison. The runner labels wall-time fallback separately.
+- Effective GStencil/s counts one **pair update** per interior point per timestep. Use `(NX-2)*(NY-2)*(NZ-2)*STEPS / seconds / 1e9` and exclude duplicated halo work.
+- A single timestep that reads and writes each FP32 field once has an idealized traffic model of 16 bytes per pair update. A perfectly reused batch of depth $T$ amortizes that amount to $16/T$ before halo loads and redundant work. Compare the model with measured DRAM bytes.
+- Establish the baseline and reference, measure spatial optimizations, then study temporal blocking. Report intermediate variants and resource constraints along with the fastest result. For CPU thread scaling hold global geometry fixed. For CPU–GPU experiments vary the CPU tile share and device tile depth at a fixed geometry first, then increase the working set across the device-memory limit.
 
+## 9. Implementation references
 
-## 13. Algorithm guide (informative)
-### Numerical update
-For a uniform mesh, forward Euler applied to $u_t=\alpha\nabla^2u$ gives $u^{n+1}=u^n+r h^2\nabla_h^2u^n$, where $r=\alpha\Delta t/h^2=0.1$. S7 uses centered second differences along each axis. The normative weights in section 2 are unchanged.
-
-![Stencil geometry](docs/figures/stencils.svg)
-
-Jacobi reads only the previous time level. Initialize both buffers with the fixed boundary values, update the interior, then swap pointers. Never update in place.
-
-![Ping-pong](docs/figures/pingpong.svg)
-
-### CPU: spatial and temporal blocking
-Spatial blocking visits small XYZ tiles so neighboring updates reuse cache lines; vectorize the contiguous X loop. Temporal blocking loads an expanded tile and advances several steps in cache. For radius R and depth T, expand by R*T, shrink the valid region by R per step, and commit only the final core. Overlapped tiles duplicate halo computation. Wavefront diamond blocking instead schedules space-time tiles in dependency order and shares intermediate boundaries; the diagram is a conceptual 1D slice, not the full GIRIH schedule. Compare against overlapped tiles before adding thread groups.
-
-![Temporal dependency](docs/figures/temporal.svg)
-![Diamond slice](docs/figures/diamond.svg)
-
-### GPU: 2.5D and temporal blocking
-Map threads to contiguous X and Y; stream Z planes. For S7 keep axial Z neighbors in registers and stage XY neighbors in shared memory. Synchronize before shared tile reuse. Compare against direct global loads because caches may already capture reuse. For temporal depth T, start with an expanded tile, compute shrinking regions and commit only the core. AN5D-inspired work reduces register/shared-memory pressure through plane streaming and data reuse; EBISU-inspired work explores deeper blocking even at lower occupancy. Neither label implies full reproduction. Measure redundant work, barriers, spills and DRAM traffic. FP16/BF16 storage converts to FP32 before arithmetic and rounds on storage; compare accumulated error and keep the official FP32 path.
-
-![Sliding window](docs/figures/sliding.svg)
-
-### Multi-GPU: communication avoidance
-Split Z into slabs; exchange old-time halos before computing boundary points. With asynchronous transfers, compute independent interior while communication proceeds, wait on transfer events, then compute boundary and swap. For T steps exchange R*T layers and shrink the valid region at each step; physical boundary layers stay fixed. If the slab is too thin, reduce T. For one direction and plane area A, bytes per exchange = 4*A*R*T in FP32. Over K steps the total bytes are approximately 4*A*R*K (exact with remainder handling), while message count becomes ceil(K/T). Compare exposed communication and redundant computation, not just transfer time.
-
-![Halo exchange](docs/figures/halo.svg)
-![Overlap timeline](docs/figures/overlap.svg)
-
-### Shared pseudocode
-```text
-initialize A and B with input
-for each time block of depth d = min(T, remaining):
-    obtain valid dependency region (halo width R*d)
-    for s = 1..d:
-        update shrinking valid interior from old buffer
-        preserve physical boundaries; swap local buffers
-    commit only owned output region
-    advance time by d
-```
-For T=1 this is the baseline; tile-local buffers must not overwrite input needed by other tiles. The official benchmark and judge are unchanged. The synthetic suite measures throughput, not physical application accuracy; use independent smooth-field convergence tests separately.
-
-**Reference smoke limitation:** fp32 mode uses double arithmetic with per-step FP32 rounding, not native FP32 arithmetic. Do not use its timing as the optimized CPU baseline.
+- [GIRIH](https://github.com/ecrc/girih) and [Multicore-Optimized Wavefront Diamond Blocking](https://arxiv.org/abs/1410.3060)
+- [AN5D](https://arxiv.org/abs/2001.01473) and [EBISU](https://arxiv.org/abs/2305.07390)
+- [CUDA C++ Programming Guide](https://docs.nvidia.com/cuda/cuda-c-programming-guide/)
