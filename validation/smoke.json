@@ -1,0 +1,80 @@
+[
+  {
+    "case": "R01",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 2.337685684436119e-08,
+    "max_abs": 2.9802322387695312e-08,
+    "max_limit": 6.99997365474701e-05,
+    "err_tol": 0.0011688428422180594,
+    "time_ms": 0.084346,
+    "timing": "solver",
+    "gstencil_s": 0.32011002300049796
+  },
+  {
+    "case": "R04",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 8.722173487558288e-08,
+    "max_abs": 1.2245753078232724e-07,
+    "max_limit": 6.99997365474701e-05,
+    "err_tol": 0.0043610867437791434,
+    "time_ms": 8.73088,
+    "timing": "solver",
+    "gstencil_s": 0.31233964961149385
+  },
+  {
+    "case": "R05",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 2.472266798222177e-08,
+    "max_abs": 2.9802322387695312e-08,
+    "max_limit": 6.999792218208314e-05,
+    "err_tol": 0.0012361333991110885,
+    "time_ms": 0.795282,
+    "timing": "solver",
+    "gstencil_s": 0.2996773471548457
+  },
+  {
+    "case": "I01",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 3.322648632364252e-08,
+    "max_abs": 7.589316808331859e-08,
+    "max_limit": 6.999991536140442e-05,
+    "err_tol": 0.0016613243161821259,
+    "time_ms": 1.63455,
+    "timing": "solver",
+    "gstencil_s": 0.3085491419656787
+  },
+  {
+    "case": "I02",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 6.308542891488775e-08,
+    "max_abs": 1.0230647340403465e-07,
+    "max_limit": 6.999991536140442e-05,
+    "err_tol": 0.0031542714457443873,
+    "time_ms": 6.55515,
+    "timing": "solver",
+    "gstencil_s": 0.29417404636049516
+  },
+  {
+    "case": "L01",
+    "op": "S7",
+    "backend": "serial",
+    "status": "AC",
+    "relative_l2": 4.2156572839026026e-07,
+    "max_abs": 4.899564783888977e-07,
+    "max_limit": 6.999792218208314e-05,
+    "err_tol": 0.021078286419513013,
+    "time_ms": 395.935,
+    "timing": "solver",
+    "gstencil_s": 0.3009685933297132
+  }
+]
