@@ -92,13 +92,13 @@ Keep two global time levels in host RAM and use device buffers for one tile at a
 
 For a batch of depth $d=\min(T,\text{steps remaining})$, load each tile core plus a $d$-cell dependency margin in both fields, clipped to the global grid. Each local step shrinks the valid region by one cell where it meets another tile. Preserve fixed physical faces throughout. The same rules apply to CPU and GPU tiles. For a GPU tile with $E$ points in the expanded input and $I$ points returned in its core, the FP32 transport is $8E$ bytes H2D and $8I$ bytes D2H, excluding overhead. A GPU tile's two local time levels need up to $16E$ bytes before staging overhead.
 
-Compare the synchronous handoff with pinned staging, configurable tile sizes and work shares, and optional double buffering to overlap adjacent tile transfers and computation. Measure CPU pack and compute, H2D/D2H, GPU kernel, commit, and end-to-end solver time. Compare with the CPU-only backend and the device-resident GPU backend when the workload fits. Keep the full host and reference RAM budgets explicit for grids beyond GPU memory.
+Compare the synchronous handoff with pinned staging, configurable tile sizes and work shares, and optional double buffering to overlap adjacent tile transfers and computation. Measure CPU pack and compute, H2D/D2H, GPU kernel, commit, and end-to-end solver time. Compare with the CPU-only backend and the device-resident GPU backend when the workload fits. Record the host and device memory requirements for each configuration.
 
 ![Example of two staged GPU tiles overlapped with separate buffers](docs/figures/overlap.svg)
 
 ## 5. Benchmark cases and memory
 
-The 60 geometries and step counts are listed in `benchmark/cases.json`. The IDs carry over to the new workload. Caches and timings for the older heat-equation suite belong to that workload.
+The 54 grid-and-step combinations are listed in `benchmark/cases.json`. The IDs carry over to the new workload. Caches and timings for the older heat-equation suite belong to that workload.
 
 | Category | IDs | Geometry | Steps |
 |---|---|---|---|
@@ -106,18 +106,16 @@ The 60 geometries and step counts are listed in `benchmark/cases.json`. The IDs 
 | Irregular | I01–I12 | Six irregular shapes | 17, 65 |
 | Asymmetric | A01–A12 | Six axis permutations | 10, 100 |
 | Long | L01–L06 | 64³, 128³, 256³ | 500, 1000 |
-| Capacity | C01–C06 | 1024³, 1536³, 2048×1024×2048 | 1, 10 |
 
-Smoke has 6 cases, development 18, profiling 6, precision 9, scaling 9, and full 60. Use scaling for CPU thread counts and CPU/GPU work-share and transfer experiments. Full runs skip capacity cases by default. Use `--include-capacity` or select a capacity case explicitly after sizing the job.
+Smoke has 6 cases, development 18, profiling 6, precision 9, and scaling 9. Use scaling for CPU thread counts and CPU/GPU work-share and transfer experiments. Select `--suite full` to run all 54 cases.
 
 | Shape | Two FP32 time levels | Two FP64 time levels | Cached input and FP64 answer |
 |---|---:|---:|---:|
+| 256³ | 256 MiB | 512 MiB | 384 MiB |
+| 512³ | 2 GiB | 4 GiB | 3 GiB |
 | 768³ | 6.75 GiB | 13.5 GiB | 10.125 GiB |
-| 1024³ | 16 GiB | 32 GiB | 24 GiB |
-| 1536³ | 54 GiB | 108 GiB | 81 GiB |
-| 2048×1024×2048 | 64 GiB | 128 GiB | 96 GiB |
 
-Allow additional working space for the candidate file, temporary cache files, program overhead, and staged GPU tiles. The device-resident baseline requires all four FP32 field arrays to fit on one GPU. The staged solver can target cases beyond device memory when host RAM holds both global FP32 time levels and the FP64 answer can be generated separately.
+Allow additional working space for the candidate file, temporary cache files, program overhead, and staged GPU tiles. The device-resident baseline requires all four FP32 field arrays to fit on one GPU. Select individual cases or a smaller suite when the available resources limit a full run.
 
 ## 6. Correctness
 
@@ -158,7 +156,7 @@ Use `--reference-exe build/reference_omp` and set `OMP_NUM_THREADS` to the alloc
 - Report the median of at least five timed runs after warmup. Record the hardware, allocation, compiler flags, case, precision, and timing scope. Use the same scope within each comparison. The runner labels wall-time fallback separately.
 - Effective GStencil/s counts one **pair update** per interior point per timestep. Use `(NX-2)*(NY-2)*(NZ-2)*STEPS / seconds / 1e9` and exclude duplicated halo work.
 - A single timestep that reads and writes each FP32 field once has an idealized traffic model of 16 bytes per pair update. A perfectly reused batch of depth $T$ amortizes that amount to $16/T$ before halo loads and redundant work. Compare the model with measured DRAM bytes.
-- Establish the baseline and reference, measure spatial optimizations, then study temporal blocking. Report intermediate variants and resource constraints along with the fastest result. For CPU thread scaling hold global geometry fixed. For CPU–GPU experiments vary the CPU tile share and device tile depth at a fixed geometry first, then increase the working set across the device-memory limit.
+- Establish the baseline and reference, measure spatial optimizations, then study temporal blocking. Report intermediate variants and resource constraints along with the fastest result. For CPU thread scaling hold global geometry fixed. For CPU–GPU experiments vary the CPU tile share and device tile depth at a fixed geometry first, then repeat on a larger benchmark grid.
 
 ## 9. Implementation references
 

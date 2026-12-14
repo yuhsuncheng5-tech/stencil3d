@@ -370,16 +370,16 @@
   <h2>量測 CPU、傳輸與 GPU 的成本</h2>
   <p>分別量 CPU 運算與備料、H2D/D2H、GPU kernel、主機合併和整體 solver 時間。網格可完整放入 GPU 時，以相同案例與純 CPU、純 GPU 版本比較。</p>
   <div class="panel accent rule">
-    <h3>超過 GPU 容量的案例</h3>
-    <p>裝置只保存當前 tile 和工作緩衝區。確認主機可容納兩個全域 FP32 時間層，並另計 FP64 reference、快取、暫存檔與裝置緩衝區。</p>
+    <h3>主機與裝置的記憶體預算</h3>
+    <p>分別記錄主機上的兩個全域 FP32 時間層，以及裝置上的 tile 與工作緩衝區。產生 FP64 reference 時另估主機記憶體和磁碟空間。</p>
   </div>
   <div class="footer"><span>Stencil3D · 中文專題規格</span><span>05 / 07</span></div>
 </section>
 
 <section class="sheet">
   <div class="mast"><span>Stencil3D · v3.0</span><span>測資與資源預算</span></div>
-  <h1>60 個雙場 benchmark</h1>
-  <p>沿用原有網格和時間步數，重新產生 Gray–Scott 初始條件與 FP64 答案。相同案例 ID 在兩代規格中使用不同的資料和數值契約。</p>
+  <h1>54 個雙場 benchmark</h1>
+  <p>完整套組涵蓋規則、不規則、非對稱及長步數四類測資，統一使用 Gray–Scott 初始條件與 FP64 答案。</p>
   <table aria-label="Benchmark 類別">
     <thead><tr><th scope="col">類別</th><th scope="col">案例</th><th scope="col">網格</th><th scope="col" class="num">步數</th></tr></thead>
     <tbody>
@@ -387,23 +387,21 @@
       <tr><td>不規則</td><td>I01–I12</td><td>六種非整齊維度</td><td class="num">17、65</td></tr>
       <tr><td>非對稱</td><td>A01–A12</td><td>六種軸向排列</td><td class="num">10、100</td></tr>
       <tr><td>長步數</td><td>L01–L06</td><td>64³、128³、256³</td><td class="num">500、1000</td></tr>
-      <tr><td>容量</td><td>C01–C06</td><td>1024³、1536³、2048×1024×2048</td><td class="num">1、10</td></tr>
     </tbody>
   </table>
   <h2>記憶體與磁碟</h2>
   <p>FP32 baseline 的雙場 ping-pong 需要每點 16 bytes，FP64 reference 需要 32 bytes。下表為主要緩衝區與快取大小。</p>
-  <table aria-label="各網格所需容量，單位均為 GiB">
+  <table aria-label="各網格的記憶體與磁碟需求">
     <thead><tr><th scope="col">網格</th><th scope="col" class="num">FP32 狀態</th><th scope="col" class="num">FP64 狀態</th><th scope="col" class="num">輸入＋答案</th></tr></thead>
     <tbody>
+      <tr><td>256³</td><td class="num">256 MiB</td><td class="num">512 MiB</td><td class="num">384 MiB</td></tr>
+      <tr><td>512³</td><td class="num">2 GiB</td><td class="num">4 GiB</td><td class="num">3 GiB</td></tr>
       <tr><td>768³</td><td class="num">6.75 GiB</td><td class="num">13.5 GiB</td><td class="num">10.125 GiB</td></tr>
-      <tr><td>1024³</td><td class="num">16 GiB</td><td class="num">32 GiB</td><td class="num">24 GiB</td></tr>
-      <tr><td>1536³</td><td class="num">54 GiB</td><td class="num">108 GiB</td><td class="num">81 GiB</td></tr>
-      <tr><td>2048×1024×2048</td><td class="num">64 GiB</td><td class="num">128 GiB</td><td class="num">96 GiB</td></tr>
     </tbody>
   </table>
   <div class="panel accent rule">
-    <h3>跑容量案例前檢查配置</h3>
-    <p>Full 預設跳過 C01–C06。確認 GPU 記憶體、reference RAM 與磁碟餘量，再使用 <code>--include-capacity</code> 或明確指定案例。另計 halo、暫存檔和候選輸出。</p>
+    <h3>依資源選擇套組</h3>
+    <p>用 <code>--suite full</code> 執行全部 54 題。若 GPU 記憶體、reference RAM 或磁碟有限，可選較小的套組或用 <code>--case</code> 指定案例。另計 halo、暫存檔和候選輸出。</p>
   </div>
   <h2>測試順序</h2>
   <p>Smoke（6）先驗證基本正確性，Development（18）用於迭代開發。Scaling（9）比較 CPU 執行緒數、串聯版工作比例與傳輸成本。另有 Profiling（6）和 Precision（9）。</p>

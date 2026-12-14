@@ -18,4 +18,4 @@ python3 benchmark/runner.py run --backend gpu --suite smoke
 
 `sequential` is native scalar FP32. `gpu` is the fused native FP32 CUDA baseline with one kernel launch per step. The runner checks both fields against the FP64 reference. Use `-DSTENCIL_ENABLE_CUDA=OFF` for CPU-only builds. For RTX 5090, configure with `-DCMAKE_CUDA_ARCHITECTURES=120` and a compatible CUDA toolkit. Pass `--exe` and `--reference-exe` for binaries in another build directory.
 
-The suite keeps 60 grid-and-step combinations. The runner skips capacity cases unless requested. Cache files are generated in `data/gray-scott`. Results under `validation/` are historical runs of the earlier heat-equation solver. Gray–Scott uses a new two-field binary format and produces its own results in `results/gray-scott`.
+The full suite contains 54 regular, irregular, asymmetric, and long-running grid-and-step combinations. The largest regular grid is 768³. Cache files are generated in `data/gray-scott`. Results under `validation/` are historical runs of the earlier heat-equation solver. Gray–Scott uses a new two-field binary format and produces its own results in `results/gray-scott`.

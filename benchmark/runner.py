@@ -136,7 +136,6 @@ def main():
     parser.add_argument('--timeout', type=float, default=300)
     parser.add_argument('--reference-timeout', type=float, default=3600)
     parser.add_argument('--repeat', type=int, default=1)
-    parser.add_argument('--include-capacity', action='store_true')
     args = parser.parse_args()
     if args.repeat < 1:
         parser.error('--repeat must be positive')
@@ -165,35 +164,32 @@ def main():
     for case_id in ids:
         case = CASES[case_id]
         row = {'case': case_id, 'op': case['op'], 'backend': args.backend}
-        if case.get('capacity') and not (args.include_capacity or args.case):
-            row['status'] = 'SKIP_CAPACITY'
-        else:
-            candidate = args.data / f'{case_id}.candidate'
-            try:
-                source, expected = reference(
-                    case, reference_exe, args.data, args.reference_timeout,
-                    generator_version, reference_version,
-                )
-                if args.action == 'reference':
-                    row['status'] = 'REFERENCE_READY'
-                else:
-                    row.update(run_candidate(
-                        case, executable, source, expected, candidate, args.timeout, args.repeat,
-                    ))
-            except subprocess.TimeoutExpired:
-                row['status'] = 'TIMEOUT'
-            except subprocess.CalledProcessError as error:
-                row.update(status='ERROR', reason=error.stderr.strip() or str(error))
-            except (OSError, ValueError) as error:
-                row.update(status='ERROR', reason=str(error))
-            finally:
-                if args.action == 'run':
-                    candidate.unlink(missing_ok=True)
+        candidate = args.data / f'{case_id}.candidate'
+        try:
+            source, expected = reference(
+                case, reference_exe, args.data, args.reference_timeout,
+                generator_version, reference_version,
+            )
+            if args.action == 'reference':
+                row['status'] = 'REFERENCE_READY'
+            else:
+                row.update(run_candidate(
+                    case, executable, source, expected, candidate, args.timeout, args.repeat,
+                ))
+        except subprocess.TimeoutExpired:
+            row['status'] = 'TIMEOUT'
+        except subprocess.CalledProcessError as error:
+            row.update(status='ERROR', reason=error.stderr.strip() or str(error))
+        except (OSError, ValueError) as error:
+            row.update(status='ERROR', reason=str(error))
+        finally:
+            if args.action == 'run':
+                candidate.unlink(missing_ok=True)
         rows.append(row)
         print(json.dumps(row), flush=True)
         save_results(rows, args.results)
 
-    return int(any(row['status'] not in ('AC', 'REFERENCE_READY', 'SKIP_CAPACITY') for row in rows))
+    return int(any(row['status'] not in ('AC', 'REFERENCE_READY') for row in rows))
 
 
 if __name__ == '__main__':
