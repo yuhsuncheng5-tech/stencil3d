@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 148" role="img" aria-labelledby="title" font-family="sans-serif">
+  <title id="title">CPU and GPU tile handoff</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L8 4L0 8Z" fill="#3f6374"/>
+    </marker>
+  </defs>
+  <g stroke="#adc2c9">
+    <rect x="8" y="31" width="174" height="77" rx="8" fill="#edf3f6"/>
+    <rect x="253" y="31" width="174" height="77" rx="8" fill="#e8f4f0"/>
+    <rect x="498" y="31" width="174" height="77" rx="8" fill="#edf3f6"/>
+  </g>
+  <g stroke="#3f6374" stroke-width="1.6" marker-end="url(#arrow)">
+    <path d="M187 70H245"/><path d="M432 70H490"/>
+  </g>
+  <g fill="#142b40" text-anchor="middle" font-size="14">
+    <text x="95" y="60" font-weight="bold">CPU · old time level</text>
+    <text x="340" y="60" font-weight="bold">GPU · tile compute</text>
+    <text x="585" y="60" font-weight="bold">CPU · next time level</text>
+    <text x="95" y="84">Compute CPU tiles and pack</text>
+    <text x="340" y="84">Advance both fields</text>
+    <text x="585" y="84">Commit disjoint tile cores</text>
+  </g>
+  <g fill="#4a6070" text-anchor="middle" font-size="12">
+    <text x="216" y="57">H2D</text>
+    <text x="461" y="57">D2H</text>
+    <text x="216" y="130">U and V with halo</text>
+    <text x="461" y="130">U and V core</text>
+  </g>
+</svg>

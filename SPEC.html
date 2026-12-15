@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stencil3D｜三維反應擴散求解器 · 中文專題規格</title>
+<style>
+  :root {
+    --ink: #142b40;
+    --muted: #4a6070;
+    --line: #cddadd;
+    --paper: #fffefa;
+    --u: #08675f;
+    --v: #95500c;
+    --u-bg: #e8f4f0;
+    --v-bg: #fff0dd;
+    --surface: #edf3f6;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: #e2e9ee;
+    font: 11pt/1.66 "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    -webkit-text-size-adjust: 100%;
+  }
+  .sheet {
+    position: relative;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 14px auto;
+    padding: 13mm 16mm 19mm;
+    background: var(--paper);
+    box-shadow: 0 4px 22px #142b4020;
+  }
+  @media print {
+    .sheet { height: 296.8mm; min-height: 0; margin: 0; box-shadow: none; break-after: page; }
+    .sheet:last-child { break-after: auto; }
+  }
+  @media screen and (max-width: 794px) {
+    .sheet { width: 100%; min-height: 0; margin: 0 0 12px; padding-inline: 6%; padding-bottom: 68px; }
+    .footer { left: 6%; right: 6%; }
+  }
+  .mast, .footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 1em;
+    color: var(--muted);
+    font-size: 8.4pt;
+    letter-spacing: .08em;
+  }
+  .mast { padding-bottom: 2.4mm; border-bottom: 1px solid var(--line); font-weight: 650; }
+  .footer { position: absolute; bottom: 7.5mm; left: 16mm; right: 16mm; padding-top: 2mm; border-top: 1px solid var(--line); }
+  .cover { background: #f9f8f2; }
+  .hero {
+    margin: -13mm -16mm 9mm;
+    padding: 13mm 16mm 8mm;
+    color: #f6f9fb;
+    background: linear-gradient(146deg, #10273b 18%, #17394a 75%, #1b4c50);
+  }
+  @media screen and (max-width: 794px) {
+    .hero { margin-inline: -6.82%; padding-inline: 6%; }
+  }
+  .hero .mast { color: #c1d5d9; border-color: #567078; }
+  .hero h1 { margin: 12mm 0 0; font-size: 48pt; line-height: 1.08; letter-spacing: -.045em; }
+  .cover-title { margin: 2mm 0 .8mm; font-weight: 740; font-size: 25pt; line-height: 1.35; }
+  .cover-sub { margin: 0; color: #c5dadd; font-size: 12pt; }
+  .cover-figure { margin: 4.5mm 0 0; }
+  .cover-figure svg { display: block; width: 100%; max-height: 76mm; }
+  .cover-figure figcaption { margin: 0; color: #c5dadd; text-align: right; }
+  .lede { font-size: 13pt; font-weight: 530; line-height: 1.63; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { margin: 5mm 0 2.2mm; font-size: 24pt; line-height: 1.3; font-weight: 780; letter-spacing: -.035em; }
+  h2 { margin: 5mm 0 1.6mm; font-size: 13pt; line-height: 1.45; }
+  h3 { margin: 0 0 1mm; font-size: 10.5pt; line-height: 1.45; }
+  p + p { margin-top: 2.7mm; }
+  a { color: var(--u); }
+  .quiet, figcaption { color: var(--muted); }
+  .small, figcaption { font-size: 9.15pt; }
+  .u { color: var(--u); }
+  .v { color: var(--v); }
+  .row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4mm; }
+  .three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .rule { margin-top: 5mm; border-top: 1px solid var(--line); padding-top: 3.2mm; }
+  .panel { padding: 3.2mm 4mm; border-radius: 2mm; background: var(--surface); break-inside: avoid; }
+  .panel.u-tint { background: var(--u-bg); }
+  .panel.v-tint { background: var(--v-bg); }
+  .panel p { font-size: 10pt; }
+  .accent { border-left: 2.5pt solid var(--u); }
+  .formula {
+    margin: 2mm 0 4mm;
+    padding: 2.6mm 4mm 3mm;
+    background: var(--surface);
+    border-radius: 2mm;
+    font: 12pt/1.7 "Cambria Math", Cambria, "Times New Roman", serif;
+  }
+  .formula p + p { margin-top: 0; }
+  .formula .byline { font: 9pt/1.55 "Noto Sans TC", "Microsoft JhengHei", sans-serif; color: var(--muted); }
+  sub, sup { line-height: 0; }
+  figure { margin: 3mm 0 0; break-inside: avoid; }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: 1mm; }
+  table { width: 100%; border-collapse: collapse; margin: 2.2mm 0 0; font-size: 9.7pt; line-height: 1.55; }
+  th, td { padding: 1.95mm 2.2mm; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  th { background: var(--surface); font-weight: 680; }
+  table .num { text-align: right; white-space: nowrap; }
+  table.contract th { width: 19%; white-space: nowrap; }
+  tbody tr { break-inside: avoid; }
+  code, pre { font-family: Consolas, "Liberation Mono", monospace; font-size: .95em; }
+  code { white-space: nowrap; }
+  pre {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    padding: 3mm 4mm;
+    margin: 2mm 0 3mm;
+    color: #eff9fa;
+    background: #17354a;
+    border-radius: 2mm;
+    font-size: 8.6pt;
+    line-height: 1.62;
+    break-inside: avoid;
+  }
+  .process {
+    display: grid;
+    grid-template-columns: 1fr auto 1.3fr auto 1fr;
+    align-items: stretch;
+    gap: 2.2mm;
+    margin-top: 3mm;
+  }
+  .process > div { margin: 0; }
+  .flow-arrow { align-self: center; color: var(--muted); font-size: 15pt; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm; margin-top: 1.7mm; }
+  .pair span { text-align: center; padding: .8mm; border-radius: 1mm; font-weight: 700; }
+  .pair .u { background: var(--u-bg); }
+  .pair .v { background: var(--v-bg); }
+  .refs { display: flex; flex-wrap: wrap; column-gap: 4mm; row-gap: 1mm; font-size: 8.5pt; }
+</style>
+</head>
+<body>
+
+<section class="sheet cover">
+  <div class="hero">
+    <div class="mast"><span>平行程式設計 · 期末專題</span><span>規格 v3.0</span></div>
+    <h1>Stencil3D</h1>
+    <p class="cover-title">高效能三維反應擴散求解器</p>
+    <p class="cover-sub">High-Performance 3D Reaction-Diffusion Solver</p>
+    <figure class="cover-figure">
+      <svg viewBox="0 0 700 295" role="img" aria-label="三維格點沿深度堆疊，青綠和琥珀色線條代表同一網格中的 U 與 V">
+        <defs>
+          <pattern id="cover-grid" width="22" height="22" patternUnits="userSpaceOnUse">
+            <path d="M22 0H0V22" fill="none" stroke="#84a9ad" stroke-opacity=".54"/>
+          </pattern>
+          <g id="cover-plane"><rect width="308" height="154" rx="4" fill="#204757" stroke="#86aeb3"/><rect width="308" height="154" fill="url(#cover-grid)"/></g>
+          <linearGradient id="cover-u" x2="0" y2="1"><stop stop-color="#7bdfc6" stop-opacity=".42"/><stop offset="1" stop-color="#7bdfc6" stop-opacity=".06"/></linearGradient>
+          <linearGradient id="cover-v" x2="0" y2="1"><stop stop-color="#f7c878" stop-opacity=".55"/><stop offset="1" stop-color="#f7c878" stop-opacity=".1"/></linearGradient>
+        </defs>
+        <g fill="none" transform="translate(194 26) skewX(-32)">
+          <use href="#cover-plane" transform="translate(106 70)" opacity=".28"/>
+          <use href="#cover-plane" transform="translate(80 53)" opacity=".40"/>
+          <use href="#cover-plane" transform="translate(53 35)" opacity=".53"/>
+          <use href="#cover-plane" transform="translate(27 18)" opacity=".70"/>
+          <use href="#cover-plane"/>
+          <path d="M24 83C41 35 87 33 127 60C156 80 189 77 220 54C247 33 287 42 293 76C299 109 262 128 224 120C180 112 147 125 109 126C71 129 16 119 24 83Z" fill="url(#cover-u)" stroke="#7bdfc6" stroke-width="2.2"/>
+          <path d="M43 88C61 58 98 56 127 76C154 95 190 92 221 72C246 57 268 56 276 77C283 105 250 107 220 104C176 101 140 114 108 111C73 113 35 108 43 88Z" stroke="#7bdfc6" stroke-width="1.35"/>
+          <path d="M121 93C126 68 148 56 177 64C193 69 204 78 217 81C235 87 242 99 223 116C206 131 186 111 167 115C146 121 113 120 121 93Z" fill="url(#cover-v)" stroke="#f7c878" stroke-width="2.15"/>
+          <path d="M135 95C137 78 153 70 173 75C194 81 197 90 215 94C228 98 224 111 212 113C190 114 192 104 168 106C151 109 131 111 135 95Z" stroke="#f7c878" stroke-width="1.35"/>
+        </g>
+        <g fill="none" stroke-width="1.5">
+          <path d="M409 82L488 56H545" stroke="#7bdfc6"/>
+          <path d="M341 139L488 174H545" stroke="#f7c878"/>
+          <path d="M94 229h36m-36 0v-34m0 34-18 15" stroke="#a1bec5"/>
+        </g>
+        <g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="18" font-weight="700">
+          <text x="555" y="61" fill="#7bdfc6">U 場</text>
+          <text x="555" y="179" fill="#f7c878">V 場</text>
+        </g>
+        <g font-family="Consolas, monospace" font-size="12" fill="#c1d5d9">
+          <text x="134" y="234">x</text><text x="91" y="188">z</text><text x="64" y="251">y</text>
+        </g>
+      </svg>
+      <figcaption>同一三維網格中的雙場等值線示意</figcaption>
+    </figure>
+  </div>
+  <p class="lede">雙場反應擴散每一步都讀取鄰點與另一個場的中心值。本專題研究如何利用 CPU 快取、GPU 片上記憶體與主機端分塊，減少更新所需的資料搬移。</p>
+  <div class="row three rule">
+    <div><h3>多核心 CPU</h3><p class="small quiet">融合 SIMD、快取分塊與雙場波前排程</p></div>
+    <div><h3>單 GPU</h3><p class="small quiet">2.5D 串流、暫存器重用與混合時間分塊</p></div>
+    <div><h3>CPU + GPU 串聯</h3><p class="small quiet">CPU 備料與運算、GPU 分塊接力</p></div>
+  </div>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>01 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>數值模型</span></div>
+  <h1>Gray–Scott 雙場更新</h1>
+  <p>在等距的三維笛卡兒網格上求解 <strong class="u">U</strong> 與 <strong class="v">V</strong>。各場使用相同的 S7 鄰點結構，反應項則透過中心點的 U、V 耦合兩個場。</p>
+  <div class="formula">
+    <p>∂<span class="u">U</span>/∂t = D<sub>U</sub> ∇²<span class="u">U</span> − UV² + F(1 − U)</p>
+    <p>∂<span class="v">V</span>/∂t = D<sub>V</sub> ∇²<span class="v">V</span> + UV² − (F + k)V</p>
+  </div>
+  <div class="row">
+    <figure>
+      <svg viewBox="0 0 320 200" role="img" aria-label="S7 的中心點及 x、y、z 三軸共六個鄰點">
+        <g fill="none" stroke="#839aa5" stroke-width="2">
+          <path d="M55 110H261M95 158L221 62M158 180V39"/>
+        </g>
+        <g fill="#319285" stroke="#fffefa" stroke-width="2">
+          <circle cx="55" cy="110" r="8"/><circle cx="261" cy="110" r="8"/>
+          <circle cx="95" cy="158" r="8"/><circle cx="221" cy="62" r="8"/>
+          <circle cx="158" cy="180" r="8"/><circle cx="158" cy="39" r="8"/>
+        </g>
+        <circle cx="158" cy="110" r="12" fill="#c57622" stroke="#fffefa" stroke-width="2"/>
+        <g fill="#4a6070" font-family="Consolas, monospace" font-size="13">
+          <text x="18" y="106">x−1</text><text x="273" y="106">x+1</text>
+          <text x="53" y="168">y−1</text><text x="230" y="57">y+1</text>
+          <text x="169" y="189">z−1</text><text x="169" y="35">z+1</text>
+        </g>
+      </svg>
+      <figcaption>圖 1 · 每場讀取中心和三軸各兩個鄰點。</figcaption>
+    </figure>
+    <div class="panel">
+      <h3>基準參數</h3>
+      <table aria-label="Gray–Scott 參數">
+        <tbody>
+          <tr><td>格距 h、時間步 Δt</td><td class="num">1、1</td></tr>
+          <tr><td>擴散係數 D<sub>U</sub>、D<sub>V</sub></td><td class="num">0.16、0.08</td></tr>
+          <tr><td>補充率 F、移除率 k</td><td class="num">0.035、0.062</td></tr>
+        </tbody>
+      </table>
+      <p class="small quiet" style="margin-top: 3mm">這組參數滿足線性擴散的 r<sub>W</sub> ≤ 1/6。整體更新仍需用長步數測試驗證。</p>
+    </div>
+  </div>
+  <h2>Forward Euler 離散式</h2>
+  <div class="formula">
+    <p class="byline">W 代表任一場。S(W) 是該場六個軸向鄰點之和，r<sub>W</sub> = D<sub>W</sub> Δt / h²。</p>
+    <p>q = U<sup>n</sup>(V<sup>n</sup>)²</p>
+    <p><span class="u">U<sup>n+1</sup></span> = U<sup>n</sup> + r<sub>U</sub>[S(U<sup>n</sup>) − 6U<sup>n</sup>] + Δt[F(1 − U<sup>n</sup>) − q]</p>
+    <p><span class="v">V<sup>n+1</sup></span> = V<sup>n</sup> + r<sub>V</sub>[S(V<sup>n</sup>) − 6V<sup>n</sup>] + Δt[q − (F + k)V<sup>n</sup>]</p>
+  </div>
+  <div class="row">
+    <div class="panel u-tint"><h3>初始條件</h3><p>背景為 (1, 0)。中心盒內設 (0.5 − η, 0.25 + η)，0 ≤ η &lt; 0.02，由 seed 與全域索引決定。每軸長度 d 的中心盒條件為 |i − ⌊d/2⌋| &lt; max(1, ⌊d/10⌋)。</p></div>
+    <div class="panel v-tint"><h3>固定物理邊界</h3><p>六個外表面的最外一層保留 U、V 初值。兩個場都從第 n 步讀取，完成後才交換。長步數測試用於檢查非線性耦合後的數值行為。</p></div>
+  </div>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>02 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>介面與基準實作</span></div>
+  <h1>同一份輸入，兩套 FP32 基準</h1>
+  <p>兩套實作用四個場陣列保存新舊時間層。先以輸入初始化兩對緩衝區，只更新內部點，讓兩對緩衝區都保留固定邊界。</p>
+  <figure>
+    <div class="process">
+      <div class="panel"><h3>讀取時間層 n</h3><div class="pair"><span class="u">U<sup>n</sup></span><span class="v">V<sup>n</sup></span></div></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="panel"><h3>融合格點更新</h3><p>兩組 S7，共用反應項 q</p></div>
+      <span class="flow-arrow" aria-hidden="true">→</span>
+      <div class="panel"><h3>寫入時間層 n+1</h3><div class="pair"><span class="u">U<sup>n+1</sup></span><span class="v">V<sup>n+1</sup></span></div></div>
+    </div>
+    <figcaption>圖 2 · 每步完成後交換整對 U、V 緩衝區。</figcaption>
+  </figure>
+  <div class="row rule">
+    <div><h3>Sequential C++</h3><p class="small">單執行緒 scalar，以 Z、Y、X 三層迴圈更新，X 在記憶體中連續。</p></div>
+    <div><h3>Naive CUDA</h3><p class="small">每步一個融合 kernel。每 block 256 threads，使用 grid-stride loop 並保留資料在 GPU 上。</p></div>
+  </div>
+  <h2>共用命令列</h2>
+  <pre>backend GS NX NY NZ STEPS INPUT OUTPUT fp32</pre>
+  <table class="contract" aria-label="命令列與二進位檔格式">
+    <tbody>
+      <tr><th scope="row">網格與步數</th><td>三軸各至少 3 點，步數可為 0。N = NX × NY × NZ。</td></tr>
+      <tr><th scope="row">檔案排列</th><td>Little-endian，無檔頭。依序存完整 U、完整 V，包含物理邊界。各場索引為 <code>(z * NY + y) * NX + x</code>，位移用 64 位元。</td></tr>
+      <tr><th scope="row">位元組數</th><td>FP32 輸入、候選輸出各 8N bytes。Reference 的 FP64 輸出為 16N bytes。</td></tr>
+      <tr><th scope="row">計時</th><td>成功後印一次 <code>TIME_MS</code>。計入時間步、排程內的主機與裝置傳輸及同步。排除檔案讀寫、配置、初始化和排程外的首尾一次性傳輸。</td></tr>
+    </tbody>
+  </table>
+  <figure>
+    <div class="pair"><span class="u">U[0 … N−1]</span><span class="v">V[0 … N−1]</span></div>
+    <figcaption>圖 3 · 每一場連續存放。V 的起始位移是 N × 單值大小。</figcaption>
+  </figure>
+  <h2>單 GPU 與串聯版的整合介面</h2>
+  <p>以 <code>GridDesc</code> 與 <code>Region</code> 描述 local stride、halo 寬度和半開區間。串聯版呼叫單 GPU 的計算 kernel，傳入雙場的新舊指標及 CUDA stream，由主機端管理轉移、實體邊界和時間層。</p>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>03 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>運算最佳化</span></div>
+  <h1>從空間重用做到時間分塊</h1>
+  <div class="panel accent">
+    <h3>A · 多核心 CPU</h3>
+    <p>先以 OpenMP 分配空間 tile，沿連續的 X 軸做雙場 SIMD 與融合，再加入 cache blocking。以有重疊計算的時間 tile 為對照，研究 wavefront diamond 排程如何重用兩個場的中間狀態。量測快取失誤、DRAM 流量與核心擴展性。資源允許時可延伸至 MPI 分塊。</p>
+  </div>
+  <h2>B · 單 GPU</h2>
+  <p>從融合 kernel 做到暫存器與 shared memory 的混合時間分塊。先為具代表性的網格量測 tile、streaming 軸與時間深度，再依網格形狀、工作集和步數選擇 kernel。</p>
+  <table aria-label="單 GPU 核心家族">
+    <thead><tr><th scope="col">Kernel 家族</th><th scope="col">設計重點</th><th scope="col">主要比較變數</th></tr></thead>
+    <tbody>
+      <tr><td>Direct fused SIMT</td><td>融合兩場反應與擴散</td><td>Launch geometry、連續讀寫</td></tr>
+      <tr><td>Shared-memory tiling</td><td>共享鄰點</td><td>Tile 形狀、halo 載入</td></tr>
+      <tr><td>2.5D register streaming</td><td>以滑動視窗跨平面重用</td><td>串流軸、暫存器數量</td></tr>
+      <tr><td>Overlapped temporal tiling</td><td>擴張 tile 一次算多步</td><td>時間深度、重複運算</td></tr>
+      <tr><td>Hybrid temporal blocking</td><td>雙場混合放置與管線</td><td>資源占用、pipeline stages</td></tr>
+    </tbody>
+  </table>
+  <figure class="rule">
+    <svg viewBox="0 0 680 166" role="img" aria-label="Z 方向串流保留相鄰三張平面，U 與 V 各自使用暫存器與 shared memory">
+      <defs>
+        <g id="stream-plane"><path d="M0 0H116L78 77H-38Z" stroke-width="1.5"/><path d="M19 0L-19 77M39 0L1 77M58 0L20 77M77 0L39 77M97 0L59 77M-10 19H106M-19 39H97M-29 58H87" fill="none" stroke-width=".7"/></g>
+      </defs>
+      <g fill="#dcefeb" stroke="#3c8b80">
+        <use href="#stream-plane" x="108" y="60"/><use href="#stream-plane" x="143" y="42"/>
+        <use href="#stream-plane" x="178" y="25"/>
+      </g>
+      <g fill="#faead5" stroke="#aa712d">
+        <use href="#stream-plane" x="351" y="60"/><use href="#stream-plane" x="386" y="42"/>
+        <use href="#stream-plane" x="421" y="25"/>
+      </g>
+      <path d="M548 121H631l-10-6m10 6-10 6" fill="none" stroke="#4a6070" stroke-width="1.8"/>
+      <g font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="15" font-weight="700">
+        <text x="123" y="158" fill="#08675f">U · 平面滑動視窗</text>
+        <text x="365" y="158" fill="#95500c">V · 平面滑動視窗</text>
+        <text x="553" y="110" fill="#4a6070">Z 串流</text>
+      </g>
+    </svg>
+    <figcaption>圖 4 · 以 Z 串流為例，shared memory 放置 XY tile，暫存器保留軸向鄰點供下一張平面使用。</figcaption>
+  </figure>
+  <div class="panel rule">
+    <h3>量測與進階研究</h3>
+    <p>追蹤 DRAM bytes、暫存器、spill 和 occupancy。先用資源限制縮小 autotuning 範圍，再研究 persistent kernel、較深的軟體管線與混合精度儲存。</p>
+  </div>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>04 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>CPU + GPU 串聯</span></div>
+  <h1>CPU + GPU 分塊接力</h1>
+  <p>主機保存全域的新舊時間層。先做同步版，以 Z 方向切出連續 tile。CPU 推進分給它的 tile，再把其餘 tile 的 U、V 輸入交給單 GPU 推進，最後在主機上合併結果。</p>
+  <figure>
+    <svg viewBox="0 0 680 172" role="img" aria-label="CPU 計算與備料後，上傳含 halo 的雙場 tile，GPU 推進後回傳有效核心，由 CPU 合併">
+      <defs>
+        <marker id="staging-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#3f6374"/></marker>
+      </defs>
+      <g stroke="#adc2c9" stroke-width="1.3">
+        <rect x="4" y="45" width="169" height="80" rx="8" fill="#edf3f6"/>
+        <rect x="255" y="45" width="169" height="80" rx="8" fill="#e8f4f0"/>
+        <rect x="507" y="45" width="169" height="80" rx="8" fill="#edf3f6"/>
+      </g>
+      <g fill="none" stroke="#3f6374" stroke-width="1.7" marker-end="url(#staging-arrow)">
+        <path d="M176 85H247"/><path d="M427 85H499"/>
+      </g>
+      <g text-anchor="middle" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif">
+        <g fill="#142b40" font-size="16" font-weight="700">
+          <text x="88" y="75">CPU · 計算與備料</text><text x="340" y="75">GPU · 推進 tile</text><text x="591" y="75">CPU · 合併結果</text>
+        </g>
+        <g fill="#4a6070" font-size="13">
+          <text x="88" y="102">讀取舊時間層</text><text x="340" y="102">重用雙場 kernel</text><text x="591" y="102">寫入新時間層</text>
+          <text x="212" y="71">H2D</text><text x="464" y="71">D2H</text>
+          <text x="212" y="151">U、V 與 halo</text><text x="464" y="151">U、V 有效核心</text>
+        </g>
+      </g>
+    </svg>
+    <figcaption>圖 5 · CPU 與 GPU 從同一舊時間層讀取，完成所有 tile 後才交換全域緩衝區。</figcaption>
+  </figure>
+  <div class="row rule">
+    <div class="panel"><h3>雙場時間分塊</h3><p>每批推進 d 步，先為每個 tile 取得雙場各 d 層的依賴資料。每步縮小有效區，保留物理邊界，最後只寫回有效核心。尾批取目標深度與剩餘步數的較小值。</p></div>
+    <div class="panel"><h3>傳輸成本</h3><p>若擴張輸入有 E 點、核心有 I 點，FP32 上傳 8E bytes、下載 8I bytes。比較 tile 尺寸、CPU 工作比例、pinned 記憶體和跨 tile 雙緩衝。</p></div>
+  </div>
+  <h2>量測 CPU、傳輸與 GPU 的成本</h2>
+  <p>分別量 CPU 運算與備料、H2D/D2H、GPU kernel、主機合併和整體 solver 時間。網格可完整放入 GPU 時，以相同案例與純 CPU、純 GPU 版本比較。</p>
+  <div class="panel accent rule">
+    <h3>主機與裝置的記憶體預算</h3>
+    <p>分別記錄主機上的兩個全域 FP32 時間層，以及裝置上的 tile 與工作緩衝區。產生 FP64 reference 時另估主機記憶體和磁碟空間。</p>
+  </div>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>05 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>測資與資源預算</span></div>
+  <h1>54 個雙場 benchmark</h1>
+  <p>完整套組涵蓋規則、不規則、非對稱及長步數四類測資，統一使用 Gray–Scott 初始條件與 FP64 答案。</p>
+  <table aria-label="Benchmark 類別">
+    <thead><tr><th scope="col">類別</th><th scope="col">案例</th><th scope="col">網格</th><th scope="col" class="num">步數</th></tr></thead>
+    <tbody>
+      <tr><td>規則</td><td>R01–R24</td><td>32³、64³、128³、256³、512³、768³</td><td class="num">1、10、100、101</td></tr>
+      <tr><td>不規則</td><td>I01–I12</td><td>六種非整齊維度</td><td class="num">17、65</td></tr>
+      <tr><td>非對稱</td><td>A01–A12</td><td>六種軸向排列</td><td class="num">10、100</td></tr>
+      <tr><td>長步數</td><td>L01–L06</td><td>64³、128³、256³</td><td class="num">500、1000</td></tr>
+    </tbody>
+  </table>
+  <h2>記憶體與磁碟</h2>
+  <p>FP32 baseline 的雙場 ping-pong 需要每點 16 bytes，FP64 reference 需要 32 bytes。下表為主要緩衝區與快取大小。</p>
+  <table aria-label="各網格的記憶體與磁碟需求">
+    <thead><tr><th scope="col">網格</th><th scope="col" class="num">FP32 狀態</th><th scope="col" class="num">FP64 狀態</th><th scope="col" class="num">輸入＋答案</th></tr></thead>
+    <tbody>
+      <tr><td>256³</td><td class="num">256 MiB</td><td class="num">512 MiB</td><td class="num">384 MiB</td></tr>
+      <tr><td>512³</td><td class="num">2 GiB</td><td class="num">4 GiB</td><td class="num">3 GiB</td></tr>
+      <tr><td>768³</td><td class="num">6.75 GiB</td><td class="num">13.5 GiB</td><td class="num">10.125 GiB</td></tr>
+    </tbody>
+  </table>
+  <div class="panel accent rule">
+    <h3>依資源選擇套組</h3>
+    <p>用 <code>--suite full</code> 執行全部 54 題。若 GPU 記憶體、reference RAM 或磁碟有限，可選較小的套組或用 <code>--case</code> 指定案例。另計 halo、暫存檔和候選輸出。</p>
+  </div>
+  <h2>測試順序</h2>
+  <p>Smoke（6）先驗證基本正確性，Development（18）用於迭代開發。Scaling（9）比較 CPU 執行緒數、串聯版工作比例與傳輸成本。另有 Profiling（6）和 Precision（9）。</p>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>06 / 07</span></div>
+</section>
+
+<section class="sheet">
+  <div class="mast"><span>Stencil3D · v3.0</span><span>驗證與重現</span></div>
+  <h1>建置、驗證與量測</h1>
+  <pre>python3 -m pip install numpy
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j 4
+python3 benchmark/runner.py run --backend sequential --suite smoke
+python3 benchmark/runner.py run --backend gpu --suite smoke</pre>
+  <p class="small">僅建 CPU 版本時設定 <code>-DSTENCIL_ENABLE_CUDA=OFF</code>。RTX 5090 搭配相容的 CUDA Toolkit 時可設定 <code>-DCMAKE_CUDA_ARCHITECTURES=120</code>。參考檔預設存於 <code>data/gray-scott</code>，結果為 <code>results/gray-scott</code> 下的 JSON、CSV。並行 job 請各自指定 <code>--data</code> 與 <code>--results</code>。</p>
+  <h2>逐場與 FP64 reference 比較</h2>
+  <p>Judge 檢查檔案長度與有限值，再分塊讀取 U、V。對每一場，令 w 為 reference、e 為候選值減 reference，兩個條件都必須通過。</p>
+  <div class="formula">
+    <p>RMS(e) ≤ 2 × 10<sup>−6</sup> + 2 × 10<sup>−5</sup> RMS(w)</p>
+    <p>max |e| ≤ 1.5 × 10<sup>−4</sup> + 2 × 10<sup>−5</sup> max |w|</p>
+  </div>
+  <p class="small"><code>err_tol</code> 取雙場兩種誤差與各自門檻比值中的最大值。先跑零步、單內部格點手算、固定邊界、奇偶步和 (1, 0) 平衡解，再用長步數重測。跨架構容許值待目標 GPU 驗證。</p>
+  <h2>效能報告</h2>
+  <div class="row">
+    <div class="panel u-tint"><h3>有效吞吐量</h3><p>每個內部點同時更新 U、V 算一次。以有效更新數除以時間，換算 GStencil/s，排除重複 halo 計算。</p></div>
+    <div class="panel v-tint"><h3>量測範圍</h3><p>暖機後至少量五次取中位數。記錄硬體、旗標與計時範圍，並比較理想 16 bytes/pair update 與實測 DRAM 流量。</p></div>
+  </div>
+  <h2>研究參考</h2>
+  <div class="refs">
+    <a href="https://arxiv.org/abs/1410.3060">Wavefront Diamond</a>
+    <a href="https://arxiv.org/abs/2001.01473">AN5D</a>
+    <a href="https://arxiv.org/abs/2305.07390">EBISU</a>
+    <a href="https://docs.nvidia.com/cuda/cuda-c-programming-guide/">CUDA C++ Programming Guide</a>
+  </div>
+  <div class="footer"><span>Stencil3D · 中文專題規格</span><span>07 / 07</span></div>
+</section>
+
+</body>
+</html>
