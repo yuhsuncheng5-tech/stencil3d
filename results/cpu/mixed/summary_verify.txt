@@ -1,0 +1,5 @@
+file                    rows  failed  worst err_tol
+----------------------  ----  ------  -------------
+verify_development.csv    21       3          0.055
+verify_precision.csv       0       0              0
+verify_smoke.csv           6       0          0.055

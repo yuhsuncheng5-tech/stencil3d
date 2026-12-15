@@ -1,0 +1,37 @@
+each row ADDS one technique to the row above (x vs prev = its own gain, x cumulative = total gain)
+
+case  thr                level        ms  GSt/s  x vs prev  x cumulative  status
+----  ---  -------------------  --------  -----  ---------  ------------  ------
+A01     1       L01_omp_scalar   1241.62  0.252          -          1.00      AC
+A01     1      L02_simd_vecext    335.83  0.933       3.70          3.70      AC
+A01     1          L03_ftz_daz    329.55  0.951       1.02          3.77      AC
+A01     1        L04_hugepages    333.20  0.940       0.99          3.73      AC
+A01     1    L05_avx512_intrin    320.28  0.978       1.04          3.88      AC
+A01     1  L06_row_blocking_r2    326.36  0.960       0.98          3.80      AC
+I12     1       L01_omp_scalar  16331.30  0.264          -          1.00      AC
+I12     1      L02_simd_vecext   4407.08  0.978       3.71          3.71      AC
+I12     1          L03_ftz_daz   4402.55  0.979       1.00          3.71      AC
+I12     1        L04_hugepages   4480.03  0.962       0.98          3.65      AC
+I12     1    L05_avx512_intrin   4354.64  0.990       1.03          3.75      AC
+I12     1  L06_row_blocking_r2   4386.99  0.983       0.99          3.72      AC
+L03     1       L00_sequential   8986.40  0.111          -          1.00     RUN
+L03     1       L01_omp_scalar   6951.26  0.144       1.29          1.29      AC
+L03     1      L02_simd_vecext    824.74  1.213       8.43         10.90      AC
+L03     1          L03_ftz_daz    783.13  1.277       1.05         11.47      AC
+L03     1        L04_hugepages    728.27  1.373       1.08         12.34      AC
+L03     1    L05_avx512_intrin    724.62  1.380       1.01         12.40      AC
+L03     1  L06_row_blocking_r2    727.93  1.374       1.00         12.35      AC
+R10     1       L00_sequential     84.82  0.236          -          1.00     RUN
+R10     1       L01_omp_scalar     74.33  0.269       1.14          1.14      AC
+R10     1      L02_simd_vecext     15.80  1.266       4.70          5.37      AC
+R10     1          L03_ftz_daz     15.85  1.262       1.00          5.35      AC
+R10     1        L04_hugepages     14.64  1.366       1.08          5.79      AC
+R10     1    L05_avx512_intrin     14.86  1.346       0.99          5.71      AC
+R10     1  L06_row_blocking_r2     15.06  1.328       0.99          5.63      AC
+R10     1   L07_cache_blocking     14.65  1.366       1.03          5.79      AC
+R18     1       L01_omp_scalar   4937.75  0.269          -          1.00      AC
+R18     1      L02_simd_vecext   1429.12  0.928       3.46          3.46      AC
+R18     1          L03_ftz_daz   1432.95  0.926       1.00          3.45      AC
+R18     1        L04_hugepages   1417.24  0.936       1.01          3.48      AC
+R18     1    L05_avx512_intrin   1417.06  0.936       1.00          3.48      AC
+R18     1  L06_row_blocking_r2   1407.63  0.942       1.01          3.51      AC

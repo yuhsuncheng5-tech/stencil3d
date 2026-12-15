@@ -1,0 +1,10 @@
+work per thread is constant; ideal efficiency 100% (on big+little mixes 100% is not reachable)
+
+label         case         grid  thr      ms  GSt/s  weak eff (T1/Tp)  throughput x
+------------  ----  -----------  ---  ------  -----  ----------------  ------------
+weak_base       W1   256x256x64    1  138.76  1.153              100%          1.00
+weak_base       W2  256x256x128    2  167.38  1.943               83%          1.68
+weak_base       W4  256x256x256    4  265.41  2.470               52%          2.14
+weak_default    W1   256x256x64    1   93.30  1.715              100%          1.00
+weak_default    W2  256x256x128    2  108.69  2.992               86%          1.74
+weak_default    W4  256x256x256    4  157.44  4.164               59%          2.43

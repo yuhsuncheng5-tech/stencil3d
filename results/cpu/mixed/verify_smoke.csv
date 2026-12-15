@@ -1,0 +1,7 @@
+timestamp,host,partition,label,case,nx,ny,nz,steps,threads,env,exe,reps,time_ms_median,time_ms_min,time_ms_all,gstencil_s,status,err_tol
+2026-12-15 06:26:43,nova-c01,mixed,verify,R01,32,32,32,1,8,,cpu,1,0.030,0.030,0.03,0.9151,AC,0.0002614
+2026-12-15 06:26:43,nova-c01,mixed,verify,R04,32,32,32,101,8,,cpu,1,1.446,1.446,1.45,1.8854,AC,0.05307
+2026-12-15 06:26:43,nova-c01,mixed,verify,R05,64,64,64,1,8,,cpu,1,0.057,0.057,0.06,4.1829,AC,0.0003381
+2026-12-15 06:26:43,nova-c01,mixed,verify,I01,31,33,35,17,8,,cpu,1,0.282,0.282,0.28,1.7856,AC,0.001038
+2026-12-15 06:26:43,nova-c01,mixed,verify,I02,31,33,35,65,8,,cpu,1,1.038,1.038,1.04,1.8584,AC,0.006374
+2026-12-15 06:26:43,nova-c01,mixed,verify,L01,64,64,64,500,8,,cpu,1,54.590,54.590,54.59,2.1829,AC,0.05501

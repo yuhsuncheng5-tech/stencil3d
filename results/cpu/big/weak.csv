@@ -1,0 +1,7 @@
+timestamp,host,partition,label,case,nx,ny,nz,steps,threads,env,exe,reps,time_ms_median,time_ms_min,time_ms_all,gstencil_s,status,err_tol
+2026-12-15 08:20:44,nova-c01,big,weak_default,W1,256,256,64,40,1,,cpu,5,76.846,75.858,76.91 75.86 76.07 76.85 79.17,2.0821,AC,0.00159621
+2026-12-15 08:20:45,nova-c01,big,weak_default,W2,256,256,128,40,2,,cpu,5,95.546,95.324,95.32 95.73 95.55 95.42 96.40,3.4032,RUN,
+2026-12-15 08:20:46,nova-c01,big,weak_default,W4,256,256,256,40,4,,cpu,5,152.693,151.752,152.69 153.80 151.75 152.10 152.78,4.2928,RUN,
+2026-12-15 08:20:47,nova-c01,big,weak_base,W1,256,256,64,40,1,ST_MODE=base ST_NOTUNED=1,cpu,5,126.774,125.192,129.06 126.55 126.77 125.19 128.49,1.2621,AC,0.00159621
+2026-12-15 08:20:48,nova-c01,big,weak_base,W2,256,256,128,40,2,ST_MODE=base ST_NOTUNED=1,cpu,5,157.810,157.526,160.40 157.53 161.75 157.67 157.81,2.0605,RUN,
+2026-12-15 08:20:50,nova-c01,big,weak_base,W4,256,256,256,40,4,ST_MODE=base ST_NOTUNED=1,cpu,5,258.054,256.257,258.70 258.05 256.31 256.26 258.96,2.5401,RUN,

@@ -1,0 +1,9 @@
+label,case,grid,thr,ms,GSt/s,weak eff (T1/Tp),throughput x
+weak_base,W1,256x256x64,1,127.66,1.253,100%,1.00
+weak_base,W2,256x256x128,2,163.77,1.986,78%,1.58
+weak_base,W4,256x256x256,4,263.18,2.491,49%,1.99
+weak_base,W8,256x256x512,8,588.20,2.238,22%,1.79
+weak_default,W1,256x256x64,1,78.01,2.051,100%,1.00
+weak_default,W2,256x256x128,2,107.85,3.015,72%,1.47
+weak_default,W4,256x256x256,4,156.69,4.183,50%,2.04
+weak_default,W8,256x256x512,8,291.77,4.511,27%,2.20

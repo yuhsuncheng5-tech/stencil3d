@@ -1,0 +1,40 @@
+compute = time inside tile/row kernels, wait = barrier or dependency spin; phases P1..P4 = MxM, VxM, MxV, VxV tiles
+
+label         case  thr              env  solve ms  compute avg  wait avg  wait %  imbalance(max/avg)  phase% P1 P2 P3 P4  load ms
+------------  ----  ---  ---------------  --------  -----------  --------  ------  ------------------  ------------------  -------
+prof_barrier   R10    1  ST_SYNC=barrier       9.6          9.6       0.0      0%               1.000          75 13 11 1      4.0
+prof_barrier   R10    8  ST_SYNC=barrier       4.0          3.5       0.5     12%               1.107          76 13 10 1      2.8
+prof_barrier   R14    1  ST_SYNC=barrier      85.3         85.2       0.0      0%               1.000          54 21 17 8     30.4
+prof_barrier   R14    8  ST_SYNC=barrier      41.1         39.3       1.7      4%               1.035          57 18 17 8     19.0
+prof_barrier   R18    1  ST_SYNC=barrier     888.7        888.7       0.0      0%               1.000         42 21 21 16    229.7
+prof_barrier   R18    8  ST_SYNC=barrier     364.7        355.2       9.3      3%               1.026         43 21 20 16    134.9
+prof_barrier   R22    1  ST_SYNC=barrier    2593.8       2593.6       0.0      0%               1.000         35 22 21 22    751.8
+prof_barrier   R22    8  ST_SYNC=barrier    1313.0       1292.7      20.1      2%               1.012         38 21 21 21    453.4
+prof_barrier   A01    1  ST_SYNC=barrier     183.9        183.9       0.0      0%               1.000         38 29 15 18     54.4
+prof_barrier   A01    8  ST_SYNC=barrier      90.8         85.9       4.8      5%               1.053         40 26 15 18     34.9
+prof_barrier   A03    1  ST_SYNC=barrier     199.9        199.8       0.0      0%               1.000           71 17 9 3     69.8
+prof_barrier   A03    8  ST_SYNC=barrier      91.9         89.4       2.5      3%               1.022           77 11 9 2     49.2
+prof_p2p       R10    1      ST_SYNC=p2p       9.4          9.3       0.0      0%               1.000          75 13 11 1      3.7
+prof_p2p       R10    8      ST_SYNC=p2p       4.0          2.4       1.4     36%               1.637           75 16 7 2      2.5
+prof_p2p       R14    1      ST_SYNC=p2p      85.6         85.5       0.1      0%               1.000          54 21 17 8     29.5
+prof_p2p       R14    8      ST_SYNC=p2p      40.4         36.1       3.0      8%               1.116          58 19 16 7     18.7
+prof_p2p       R18    1      ST_SYNC=p2p     880.7        879.3       1.0      0%               1.000         42 21 21 16    228.5
+prof_p2p       R18    8      ST_SYNC=p2p     363.0        352.5       4.3      1%               1.028         44 21 20 15    135.3
+prof_p2p       R22    1      ST_SYNC=p2p    2600.2       2595.9       3.0      0%               1.000         36 22 21 22    747.8
+prof_p2p       R22    8      ST_SYNC=p2p    1307.0       1287.6       9.1      1%               1.013         38 21 21 21    453.9
+prof_p2p       A01    1      ST_SYNC=p2p     186.8        186.6       0.1      0%               1.000         38 29 15 18     55.5
+prof_p2p       A01    8      ST_SYNC=p2p      86.2         71.1      13.4     16%               1.212         41 28 15 17     35.3
+prof_p2p       A03    1      ST_SYNC=p2p     198.3        198.0       0.2      0%               1.000           71 17 9 3     69.4
+prof_p2p       A03    8      ST_SYNC=p2p      91.7         85.5       3.9      4%               1.067           78 13 7 2     49.0
+prof_p2p_dyn   R10    1  ST_SYNC=p2p_dyn       9.4          9.3       0.0      0%               1.000          75 13 10 1      4.1
+prof_p2p_dyn   R10    8  ST_SYNC=p2p_dyn       4.0          3.9       0.1      1%               1.009           77 13 8 1      2.7
+prof_p2p_dyn   R14    1  ST_SYNC=p2p_dyn      85.9         85.7       0.1      0%               1.000          55 20 17 8     29.7
+prof_p2p_dyn   R14    8  ST_SYNC=p2p_dyn      40.4         40.2       0.1      0%               1.000          58 18 17 7     18.6
+prof_p2p_dyn   R18    1  ST_SYNC=p2p_dyn     884.4        882.8       1.1      0%               1.000         42 21 21 16    228.5
+prof_p2p_dyn   R18    8  ST_SYNC=p2p_dyn     360.8        359.7       0.8      0%               1.000         44 20 20 16    135.5
+prof_p2p_dyn   R22    1  ST_SYNC=p2p_dyn    2578.2       2573.6       3.4      0%               1.000         35 22 21 22    753.5
+prof_p2p_dyn   R22    8  ST_SYNC=p2p_dyn    1298.6       1294.5       2.9      0%               1.000         38 21 20 21    451.2
+prof_p2p_dyn   A01    1  ST_SYNC=p2p_dyn     184.5        184.3       0.2      0%               1.000         38 29 14 18     54.6
+prof_p2p_dyn   A01    8  ST_SYNC=p2p_dyn      90.5         90.2       0.1      0%               1.001         41 27 14 17     34.9
+prof_p2p_dyn   A03    1  ST_SYNC=p2p_dyn     197.8        197.4       0.3      0%               1.000           70 17 9 3     69.4
+prof_p2p_dyn   A03    8  ST_SYNC=p2p_dyn      88.6         88.4       0.2      0%               1.000           77 12 9 2     49.1
