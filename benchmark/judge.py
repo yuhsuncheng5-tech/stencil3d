@@ -2,9 +2,9 @@ import argparse
 import hashlib
 import json
 import math
+import sys
+from array import array
 from pathlib import Path
-
-import numpy as np
 
 RTOL = 2e-5
 ATOL = 1.5e-4
@@ -19,21 +19,50 @@ def sha(path):
     return digest.hexdigest()
 
 
-def field_error(reference, output, n, rtol, atol, l2_atol, ref_dtype, out_dtype):
+def float_layout(dtype):
+    order = dtype[0] if dtype[:1] in ('<', '>', '=') else '='
+    precision = dtype[1:] if dtype[:1] in ('<', '>', '=') else dtype
+    codes = {'f4': 'f', 'float32': 'f', 'f8': 'd', 'float64': 'd'}
+    if precision not in codes:
+        raise ValueError(f'unsupported float format: {dtype}')
+    swap = (order == '<' and sys.byteorder == 'big') or (order == '>' and sys.byteorder == 'little')
+    return codes[precision], swap
+
+
+def read_floats(file, count, layout):
+    code, swap = layout
+    values = array(code)
+    data = file.read(count * values.itemsize)
+    if len(data) != count * values.itemsize:
+        return None
+    values.frombytes(data)
+    if swap:
+        values.byteswap()
+    return values
+
+
+def field_error(reference, output, n, rtol, atol, l2_atol, ref_layout, out_layout):
     squared_error = squared_reference = max_error = max_reference = 0.0
     for offset in range(0, n, 1 << 20):
         count = min(n - offset, 1 << 20)
-        expected = np.fromfile(reference, dtype=ref_dtype, count=count).astype('f8')
-        actual = np.fromfile(output, dtype=out_dtype, count=count).astype('f8')
-        if expected.size != count or actual.size != count:
+        expected = read_floats(reference, count, ref_layout)
+        actual = read_floats(output, count, out_layout)
+        if expected is None or actual is None:
             return {'reason': 'size'}
-        if not (np.isfinite(expected).all() and np.isfinite(actual).all()):
-            return {'reason': 'nonfinite'}
-        error = actual - expected
-        squared_error += float(np.sum(np.square(error)))
-        squared_reference += float(np.sum(np.square(expected)))
-        max_error = max(max_error, float(np.max(np.abs(error))))
-        max_reference = max(max_reference, float(np.max(np.abs(expected))))
+        chunk_error = chunk_reference = 0.0
+        for target, observed in zip(expected, actual):
+            if not (math.isfinite(target) and math.isfinite(observed)):
+                return {'reason': 'nonfinite'}
+            error = abs(observed - target)
+            chunk_error += error * error
+            chunk_reference += target * target
+            if error > max_error:
+                max_error = error
+            magnitude = abs(target)
+            if magnitude > max_reference:
+                max_reference = magnitude
+        squared_error += chunk_error
+        squared_reference += chunk_reference
 
     rmse = math.sqrt(squared_error / n)
     rms_reference = math.sqrt(squared_reference / n)
@@ -53,14 +82,15 @@ def field_error(reference, output, n, rtol, atol, l2_atol, ref_dtype, out_dtype)
 def compare(ref, out, n, rtol=RTOL, atol=ATOL, ref_dtype='<f8', out_dtype='<f4', l2_atol=L2_ATOL):
     if n <= 0 or not all(math.isfinite(t) and t > 0 for t in (rtol, atol, l2_atol)):
         raise ValueError('point count and tolerances must be positive')
-    if (Path(ref).stat().st_size != 2 * n * np.dtype(ref_dtype).itemsize
-            or Path(out).stat().st_size != 2 * n * np.dtype(out_dtype).itemsize):
+    ref_layout, out_layout = float_layout(ref_dtype), float_layout(out_dtype)
+    if (Path(ref).stat().st_size != 2 * n * array(ref_layout[0]).itemsize
+            or Path(out).stat().st_size != 2 * n * array(out_layout[0]).itemsize):
         return {'status': 'WA', 'reason': 'size'}
 
     result = {}
     with open(ref, 'rb') as reference, open(out, 'rb') as output:
         for field in ('u', 'v'):
-            metrics = field_error(reference, output, n, rtol, atol, l2_atol, ref_dtype, out_dtype)
+            metrics = field_error(reference, output, n, rtol, atol, l2_atol, ref_layout, out_layout)
             if 'reason' in metrics:
                 return {'status': 'WA', 'reason': metrics['reason'], 'field': field}
             result.update({f'{field}_{name}': value for name, value in metrics.items()})

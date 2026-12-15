@@ -1,0 +1,650 @@
+[
+  {
+    "id": "R01",
+    "op": "GS",
+    "dims": [
+      32,
+      32,
+      32
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R02",
+    "op": "GS",
+    "dims": [
+      32,
+      32,
+      32
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R03",
+    "op": "GS",
+    "dims": [
+      32,
+      32,
+      32
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R04",
+    "op": "GS",
+    "dims": [
+      32,
+      32,
+      32
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R05",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R06",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R07",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R08",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R09",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R10",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R11",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R12",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R13",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R14",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R15",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R16",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R17",
+    "op": "GS",
+    "dims": [
+      512,
+      512,
+      512
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R18",
+    "op": "GS",
+    "dims": [
+      512,
+      512,
+      512
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R19",
+    "op": "GS",
+    "dims": [
+      512,
+      512,
+      512
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R20",
+    "op": "GS",
+    "dims": [
+      512,
+      512,
+      512
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R21",
+    "op": "GS",
+    "dims": [
+      768,
+      768,
+      768
+    ],
+    "steps": 1,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R22",
+    "op": "GS",
+    "dims": [
+      768,
+      768,
+      768
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R23",
+    "op": "GS",
+    "dims": [
+      768,
+      768,
+      768
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "R24",
+    "op": "GS",
+    "dims": [
+      768,
+      768,
+      768
+    ],
+    "steps": 101,
+    "seed": 42,
+    "category": "R"
+  },
+  {
+    "id": "I01",
+    "op": "GS",
+    "dims": [
+      31,
+      33,
+      35
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I02",
+    "op": "GS",
+    "dims": [
+      31,
+      33,
+      35
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I03",
+    "op": "GS",
+    "dims": [
+      63,
+      65,
+      67
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I04",
+    "op": "GS",
+    "dims": [
+      63,
+      65,
+      67
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I05",
+    "op": "GS",
+    "dims": [
+      127,
+      129,
+      131
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I06",
+    "op": "GS",
+    "dims": [
+      127,
+      129,
+      131
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I07",
+    "op": "GS",
+    "dims": [
+      255,
+      257,
+      259
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I08",
+    "op": "GS",
+    "dims": [
+      255,
+      257,
+      259
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I09",
+    "op": "GS",
+    "dims": [
+      511,
+      257,
+      129
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I10",
+    "op": "GS",
+    "dims": [
+      511,
+      257,
+      129
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I11",
+    "op": "GS",
+    "dims": [
+      513,
+      511,
+      257
+    ],
+    "steps": 17,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "I12",
+    "op": "GS",
+    "dims": [
+      513,
+      511,
+      257
+    ],
+    "steps": 65,
+    "seed": 42,
+    "category": "I"
+  },
+  {
+    "id": "A01",
+    "op": "GS",
+    "dims": [
+      1024,
+      1024,
+      32
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A02",
+    "op": "GS",
+    "dims": [
+      1024,
+      1024,
+      32
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A03",
+    "op": "GS",
+    "dims": [
+      32,
+      1024,
+      1024
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A04",
+    "op": "GS",
+    "dims": [
+      32,
+      1024,
+      1024
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A05",
+    "op": "GS",
+    "dims": [
+      1024,
+      32,
+      1024
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A06",
+    "op": "GS",
+    "dims": [
+      1024,
+      32,
+      1024
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A07",
+    "op": "GS",
+    "dims": [
+      1024,
+      512,
+      256
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A08",
+    "op": "GS",
+    "dims": [
+      1024,
+      512,
+      256
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A09",
+    "op": "GS",
+    "dims": [
+      256,
+      1024,
+      512
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A10",
+    "op": "GS",
+    "dims": [
+      256,
+      1024,
+      512
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A11",
+    "op": "GS",
+    "dims": [
+      512,
+      256,
+      1024
+    ],
+    "steps": 10,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "A12",
+    "op": "GS",
+    "dims": [
+      512,
+      256,
+      1024
+    ],
+    "steps": 100,
+    "seed": 42,
+    "category": "A"
+  },
+  {
+    "id": "L01",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 500,
+    "seed": 42,
+    "category": "L"
+  },
+  {
+    "id": "L02",
+    "op": "GS",
+    "dims": [
+      64,
+      64,
+      64
+    ],
+    "steps": 1000,
+    "seed": 42,
+    "category": "L"
+  },
+  {
+    "id": "L03",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 500,
+    "seed": 42,
+    "category": "L"
+  },
+  {
+    "id": "L04",
+    "op": "GS",
+    "dims": [
+      128,
+      128,
+      128
+    ],
+    "steps": 1000,
+    "seed": 42,
+    "category": "L"
+  },
+  {
+    "id": "L05",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 500,
+    "seed": 42,
+    "category": "L"
+  },
+  {
+    "id": "L06",
+    "op": "GS",
+    "dims": [
+      256,
+      256,
+      256
+    ],
+    "steps": 1000,
+    "seed": 42,
+    "category": "L"
+  }
+]

@@ -110,15 +110,25 @@ private:
     }
 
     static void read(std::ifstream& file, float* data, std::size_t count) {
-        if (!file.read(reinterpret_cast<char*>(data), count * sizeof(float))) {
-            throw std::runtime_error("input read failed");
+        while (count > 0) {
+            const auto size = std::min(count, chunk_elements);
+            if (!file.read(reinterpret_cast<char*>(data), size * sizeof(float))) {
+                throw std::runtime_error("input read failed");
+            }
+            data += size;
+            count -= size;
         }
     }
 
     template <typename Real>
     static void write(std::ofstream& file, const Real* data, std::size_t count) {
-        if (!file.write(reinterpret_cast<const char*>(data), count * sizeof(Real))) {
-            throw std::runtime_error("output write failed");
+        while (count > 0) {
+            const auto size = std::min(count, chunk_elements);
+            if (!file.write(reinterpret_cast<const char*>(data), size * sizeof(Real))) {
+                throw std::runtime_error("output write failed");
+            }
+            data += size;
+            count -= size;
         }
     }
 };

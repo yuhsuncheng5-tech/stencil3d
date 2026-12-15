@@ -1,0 +1,107 @@
+profile,address,instruction,file,line,source,shared_excess,global_excess,shared_ideal,global_ideal,avg_active_lanes
+A01-auto,0x701110600,"LDG.E R16, desc[UR16][R16.64+-0x8]",z_streaming.hpp,89,plane.u[p] = u[i];,0,4301856,0,7941888,30
+A01-auto,0x701110620,"LDG.E R26, desc[UR16][R26.64+-0x8]",z_streaming.hpp,90,plane.v[p] = v[i];,0,4301856,0,7941888,30
+A01-auto,0x701110a40,"LDS R16, [R36+0x94]",z_streaming.hpp,104,const float u = center.u[p];,1171488,0,1437696,0,30
+A01-auto,0x701110a50,"LDS R31, [R36+0x90]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",1171488,0,1437696,0,30
+A01-auto,0x701110a60,"LDS R33, [R36+0x98]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",1171488,0,1437696,0,30
+A01-auto,0x701110a70,"LDS R25, [R35+0x94]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",1171488,0,1437696,0,30
+A01-auto,0x701110a80,"LDS R23, [R37+0x94]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110a90,"LDS R29, [R36+0x4]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110aa0,"LDS R27, [R36+0x124]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110ab0,"LDS R21, [R36+0x754]",z_streaming.hpp,105,const float v = center.v[p];,1171488,0,1437696,0,30
+A01-auto,0x701110ac0,"LDS R28, [R36+0x750]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",1171488,0,1437696,0,30
+A01-auto,0x701110ad0,"LDS R30, [R36+0x758]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",1171488,0,1437696,0,30
+A01-auto,0x701110ae0,"LDS R22, [R36+0x6c4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110af0,"LDS R20, [R36+0x7e4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110b10,"LDS R26, [R35+0x754]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",1171488,0,1437696,0,30
+A01-auto,0x701110b30,"LDS R24, [R37+0x754]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1171488,0,1437696,0,30
+A01-auto,0x701110d70,"LDS R16, [R21+0x94]",z_streaming.hpp,123,middle.u[p] = center.u[input];,75776,0,177856,0,17
+A01-auto,0x701110d90,"LDS R20, [R21+0x754]",z_streaming.hpp,124,middle.v[p] = center.v[input];,75776,0,177856,0,17
+A03-auto,0x701110a40,"LDS R16, [R36+0x94]",z_streaming.hpp,104,const float u = center.u[p];,1302796,0,1791504,0,27
+A03-auto,0x701110a50,"LDS R31, [R36+0x90]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",1302796,0,1791504,0,27
+A03-auto,0x701110a60,"LDS R33, [R36+0x98]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",1302796,0,1791504,0,27
+A03-auto,0x701110a70,"LDS R25, [R35+0x94]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",1302796,0,1791504,0,27
+A03-auto,0x701110a80,"LDS R23, [R37+0x94]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110a90,"LDS R29, [R36+0x4]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110aa0,"LDS R27, [R36+0x124]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110ab0,"LDS R21, [R36+0x754]",z_streaming.hpp,105,const float v = center.v[p];,1302796,0,1791504,0,27
+A03-auto,0x701110ac0,"LDS R28, [R36+0x750]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",1302796,0,1791504,0,27
+A03-auto,0x701110ad0,"LDS R30, [R36+0x758]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",1302796,0,1791504,0,27
+A03-auto,0x701110ae0,"LDS R22, [R36+0x6c4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110af0,"LDS R20, [R36+0x7e4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110b10,"LDS R26, [R35+0x754]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",1302796,0,1791504,0,27
+A03-auto,0x701110b30,"LDS R24, [R37+0x754]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",1302796,0,1791504,0,27
+A03-auto,0x701110600,"LDG.E R16, desc[UR16][R16.64+-0x8]",z_streaming.hpp,89,plane.u[p] = u[i];,0,1173512,0,10561608,27
+A03-auto,0x701110620,"LDG.E R26, desc[UR16][R26.64+-0x8]",z_streaming.hpp,90,plane.v[p] = v[i];,0,1173512,0,10561608,27
+A03-auto,0x701110d70,"LDS R16, [R21+0x94]",z_streaming.hpp,123,middle.u[p] = center.u[input];,4856,0,1799424,0,3
+A03-auto,0x701110d90,"LDS R20, [R21+0x754]",z_streaming.hpp,124,middle.v[p] = center.v[input];,4856,0,1799424,0,3
+I07-auto,0x701110600,"LDG.E R16, desc[UR16][R16.64+-0x8]",z_streaming.hpp,89,plane.u[p] = u[i];,0,1657874,0,4431560,30
+I07-auto,0x701110620,"LDG.E R26, desc[UR16][R26.64+-0x8]",z_streaming.hpp,90,plane.v[p] = v[i];,0,1639081,0,4431560,30
+I07-auto,0x701110a40,"LDS R16, [R36+0x94]",z_streaming.hpp,104,const float u = center.u[p];,649961,0,806888,0,30
+I07-auto,0x701110a50,"LDS R31, [R36+0x90]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",649961,0,806888,0,30
+I07-auto,0x701110a60,"LDS R33, [R36+0x98]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",649961,0,806888,0,30
+I07-auto,0x701110a70,"LDS R25, [R35+0x94]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",649961,0,806888,0,30
+I07-auto,0x701110a80,"LDS R23, [R37+0x94]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",649961,0,806888,0,30
+I07-auto,0x701110a90,"LDS R29, [R36+0x4]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",649961,0,806888,0,30
+I07-auto,0x701110aa0,"LDS R27, [R36+0x124]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",649961,0,806888,0,30
+I07-auto,0x701110ab0,"LDS R21, [R36+0x754]",z_streaming.hpp,105,const float v = center.v[p];,649961,0,806888,0,30
+I07-auto,0x701110ac0,"LDS R28, [R36+0x750]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",649961,0,806888,0,30
+I07-auto,0x701110ad0,"LDS R30, [R36+0x758]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",649961,0,806888,0,30
+I07-auto,0x701110ae0,"LDS R22, [R36+0x6c4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",649961,0,806888,0,30
+I07-auto,0x701110af0,"LDS R20, [R36+0x7e4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",649961,0,806888,0,30
+I07-auto,0x701110b10,"LDS R26, [R35+0x754]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",649961,0,806888,0,30
+I07-auto,0x701110b30,"LDS R24, [R37+0x754]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",649961,0,806888,0,30
+I07-auto,0x701111410,"STG.E desc[UR16][R10.64], R15",stencil.hpp,48,next_u = u0 + du;,0,434169,0,2097120,31
+I07-auto,0x701111420,"STG.E desc[UR16][R20.64], R17",stencil.hpp,49,next_v = v0 + dv;,0,434168,0,2097120,31
+I07-auto,0x701110d70,"LDS R16, [R21+0x94]",z_streaming.hpp,123,middle.u[p] = center.u[input];,6920,0,208799,0,4
+I07-auto,0x701110d90,"LDS R20, [R21+0x754]",z_streaming.hpp,124,middle.v[p] = center.v[input];,6920,0,208799,0,4
+I07-naive,0x701110a00,"LDG.E R20, desc[UR26][R20.64]",stencil.hpp,62,"const float lap_v = gray_scott_laplacian(v0, v[i - 1], v[i + 1], v[i - sy], v[i + sy],",0,522208,0,2089089,31
+I07-naive,0x701110a20,"LDG.E R29, desc[UR26][R12.64]",stencil.hpp,59,const float v0 = v[i];,0,522208,0,2089089,31
+I07-naive,0x701110a30,"LDG.E R28, desc[UR26][R12.64+-0x4]",stencil.hpp,62,"const float lap_v = gray_scott_laplacian(v0, v[i - 1], v[i + 1], v[i - sy], v[i + sy],",0,522208,0,2089089,31
+I07-naive,0x701110a50,"LDG.E R32, desc[UR26][R32.64]",stencil.hpp,63,"v[i - sz], v[i + sz]);",0,522208,0,2089089,31
+I07-naive,0x701110ca0,"STG.E desc[UR26][R10.64], R29",stencil.hpp,49,next_v = v0 + dv;,0,522208,0,2089089,31
+I07-naive,0x701110a10,"LDG.E R22, desc[UR26][R22.64]",stencil.hpp,62,"const float lap_v = gray_scott_laplacian(v0, v[i - 1], v[i + 1], v[i - sy], v[i + sy],",0,520168,0,2089089,31
+I07-naive,0x701110a40,"LDG.E R14, desc[UR26][R12.64+0x4]",stencil.hpp,62,"const float lap_v = gray_scott_laplacian(v0, v[i - 1], v[i + 1], v[i - sy], v[i + sy],",0,520168,0,2089089,31
+I07-naive,0x701110a60,"LDG.E R10, desc[UR26][R10.64]",stencil.hpp,63,"v[i - sz], v[i + sz]);",0,520168,0,2089089,31
+I07-naive,0x701110980,"LDG.E R15, desc[UR26][R28.64+-0x4]",stencil.hpp,60,"const float lap_u = gray_scott_laplacian(u0, u[i - 1], u[i + 1], u[i - sy], u[i + sy],",0,518128,0,2089089,31
+I07-naive,0x701110990,"LDG.E R17, desc[UR26][R28.64+0x4]",stencil.hpp,60,"const float lap_u = gray_scott_laplacian(u0, u[i - 1], u[i + 1], u[i - sy], u[i + sy],",0,518128,0,2089089,31
+I07-naive,0x7011109a0,"LDG.E R25, desc[UR26][R24.64]",stencil.hpp,60,"const float lap_u = gray_scott_laplacian(u0, u[i - 1], u[i + 1], u[i - sy], u[i + sy],",0,518128,0,2089089,31
+I07-naive,0x7011109b0,"LDG.E R31, desc[UR26][R30.64]",stencil.hpp,60,"const float lap_u = gray_scott_laplacian(u0, u[i - 1], u[i + 1], u[i - sy], u[i + sy],",0,518128,0,2089089,31
+I07-naive,0x7011109e0,"LDG.E R27, desc[UR26][R26.64]",stencil.hpp,61,"u[i - sz], u[i + sz]);",0,518128,0,2089089,31
+I07-naive,0x7011109f0,"LDG.E R19, desc[UR26][R18.64]",stencil.hpp,61,"u[i - sz], u[i + sz]);",0,518128,0,2089089,31
+R10-c1,0x701110600,"LDG.E R16, desc[UR16][R16.64+-0x8]",z_streaming.hpp,89,plane.u[p] = u[i];,0,282752,0,636192,29
+R10-c1,0x701110620,"LDG.E R26, desc[UR16][R26.64+-0x8]",z_streaming.hpp,90,plane.v[p] = v[i];,0,282752,0,636192,29
+R10-c1,0x701110a40,"LDS R16, [R36+0x94]",z_streaming.hpp,104,const float u = center.u[p];,85020,0,107328,0,29
+R10-c1,0x701110a50,"LDS R31, [R36+0x90]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",85020,0,107328,0,29
+R10-c1,0x701110a60,"LDS R33, [R36+0x98]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",85020,0,107328,0,29
+R10-c1,0x701110a70,"LDS R25, [R35+0x94]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",85020,0,107328,0,29
+R10-c1,0x701110a80,"LDS R23, [R37+0x94]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",85020,0,107328,0,29
+R10-c1,0x701110a90,"LDS R29, [R36+0x4]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",85020,0,107328,0,29
+R10-c1,0x701110aa0,"LDS R27, [R36+0x124]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",85020,0,107328,0,29
+R10-c1,0x701110ab0,"LDS R21, [R36+0x754]",z_streaming.hpp,105,const float v = center.v[p];,85020,0,107328,0,29
+R10-c1,0x701110ac0,"LDS R28, [R36+0x750]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",85020,0,107328,0,29
+R10-c1,0x701110ad0,"LDS R30, [R36+0x758]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",85020,0,107328,0,29
+R10-c1,0x701110ae0,"LDS R22, [R36+0x6c4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",85020,0,107328,0,29
+R10-c1,0x701110af0,"LDS R20, [R36+0x7e4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",85020,0,107328,0,29
+R10-c1,0x701110b10,"LDS R26, [R35+0x754]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",85020,0,107328,0,29
+R10-c1,0x701110b30,"LDS R24, [R37+0x754]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",85020,0,107328,0,29
+R10-c1,0x701110d70,"LDS R16, [R21+0x94]",z_streaming.hpp,123,middle.u[p] = center.u[input];,2400,0,53512,0,4
+R10-c1,0x701110d90,"LDS R20, [R21+0x754]",z_streaming.hpp,124,middle.v[p] = center.v[input];,2400,0,53512,0,4
+R14-auto,0x701110600,"LDG.E R16, desc[UR16][R16.64+-0x8]",z_streaming.hpp,89,plane.u[p] = u[i];,0,2161440,0,4322880,30
+R14-auto,0x701110620,"LDG.E R26, desc[UR16][R26.64+-0x8]",z_streaming.hpp,90,plane.v[p] = v[i];,0,2161440,0,4322880,30
+R14-auto,0x701110a40,"LDS R16, [R36+0x94]",z_streaming.hpp,104,const float u = center.u[p];,636444,0,790656,0,30
+R14-auto,0x701110a50,"LDS R31, [R36+0x90]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",636444,0,790656,0,30
+R14-auto,0x701110a60,"LDS R33, [R36+0x98]",z_streaming.hpp,106,"const float lap_u = gray_scott_laplacian(u, center.u[p - 1], center.u[p + 1],",636444,0,790656,0,30
+R14-auto,0x701110a70,"LDS R25, [R35+0x94]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",636444,0,790656,0,30
+R14-auto,0x701110a80,"LDS R23, [R37+0x94]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",636444,0,790656,0,30
+R14-auto,0x701110a90,"LDS R29, [R36+0x4]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",636444,0,790656,0,30
+R14-auto,0x701110aa0,"LDS R27, [R36+0x124]",z_streaming.hpp,107,"center.u[p - width], center.u[p + width], lower_u, upper.u[p]);",636444,0,790656,0,30
+R14-auto,0x701110ab0,"LDS R21, [R36+0x754]",z_streaming.hpp,105,const float v = center.v[p];,636444,0,790656,0,30
+R14-auto,0x701110ac0,"LDS R28, [R36+0x750]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",636444,0,790656,0,30
+R14-auto,0x701110ad0,"LDS R30, [R36+0x758]",z_streaming.hpp,108,"const float lap_v = gray_scott_laplacian(v, center.v[p - 1], center.v[p + 1],",636444,0,790656,0,30
+R14-auto,0x701110ae0,"LDS R22, [R36+0x6c4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",636444,0,790656,0,30
+R14-auto,0x701110af0,"LDS R20, [R36+0x7e4]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",636444,0,790656,0,30
+R14-auto,0x701110b10,"LDS R26, [R35+0x754]",z_streaming.hpp,176,"update_middle(lower.u[input], lower.v[input], center, upper, middle,",636444,0,790656,0,30
+R14-auto,0x701110b30,"LDS R24, [R37+0x754]",z_streaming.hpp,109,"center.v[p - width], center.v[p + width], lower_v, upper.v[p]);",636444,0,790656,0,30
+R14-auto,0x701110d70,"LDS R16, [R21+0x94]",z_streaming.hpp,123,middle.u[p] = center.u[input];,9152,0,198184,0,4
+R14-auto,0x701110d90,"LDS R20, [R21+0x754]",z_streaming.hpp,124,middle.v[p] = center.v[input];,9152,0,198184,0,4

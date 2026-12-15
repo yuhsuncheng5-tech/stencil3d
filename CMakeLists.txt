@@ -1,6 +1,13 @@
 cmake_minimum_required(VERSION 3.16)
 project(stencil3d LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
+include(CTest)
+if(BUILD_TESTING)
+ add_executable(test_z_streaming benchmark/test_z_streaming.cpp)
+ target_include_directories(test_z_streaming PRIVATE include src/gpu)
+ add_test(NAME z_streaming_schedule COMMAND test_z_streaming)
+endif()
+
 add_executable(reference benchmark/reference.cpp)
 target_include_directories(reference PRIVATE include)
 add_executable(reference_omp benchmark/reference.cpp)

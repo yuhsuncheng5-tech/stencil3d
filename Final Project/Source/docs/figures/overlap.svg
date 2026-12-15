@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-labelledby="title" font-family="sans-serif">
+  <title id="title">Example overlap of two GPU tiles using separate staging buffers</title>
+  <defs>
+    <g id="stages" text-anchor="middle" dominant-baseline="middle" font-size="12" fill="#142b40">
+      <rect x="0" y="0" width="95" height="28" rx="5" fill="#e8f4f0"/>
+      <rect x="95" y="0" width="74" height="28" rx="5" fill="#edf3f6"/>
+      <rect x="169" y="0" width="111" height="28" rx="5" fill="#f3e6cd"/>
+      <rect x="280" y="0" width="78" height="28" rx="5" fill="#edf3f6"/>
+      <text x="47" y="14">CPU pack</text>
+      <text x="132" y="14">H2D</text>
+      <text x="224" y="14">GPU step(s)</text>
+      <text x="319" y="14">D2H</text>
+    </g>
+  </defs>
+  <use href="#stages" x="125" y="34"/>
+  <use href="#stages" x="236" y="82"/>
+  <g fill="#142b40" font-size="13">
+    <text x="30" y="53">Tile 0</text>
+    <text x="30" y="101">Tile 1</text>
+  </g>
+  <path d="M125 134H620l-8-5m8 5-8 5" fill="none" stroke="#3f6374" stroke-width="1.4"/>
+  <text x="620" y="156" text-anchor="end" fill="#4a6070" font-size="12">Time</text>
+</svg>

@@ -1,5 +1,7 @@
 build/
+/Private archive/
 data/
 results/
+!/Final Project/Results/
 __pycache__/
 *.tmp

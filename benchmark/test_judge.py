@@ -1,7 +1,7 @@
+import math
+import struct
 import tempfile
 from pathlib import Path
-
-import numpy as np
 
 from judge import compare
 
@@ -13,22 +13,25 @@ def main():
         (u + v, 'AC'),
         ([.25, .6, .75] + v, 'WA'),
         (u + [.125, .25, .5], 'WA'),
-        (u + [.125, np.nan, .375], 'WA'),
+        (u + [.125, math.nan, .375], 'WA'),
         (u + v[:2], 'WA'),
         (v + u, 'WA'),
     ]
     with tempfile.TemporaryDirectory() as directory:
         reference = Path(directory) / 'ref'
         output = Path(directory) / 'out'
-        np.array(u + v, dtype='<f8').tofile(reference)
+        reference.write_bytes(struct.pack('<6d', *(u + v)))
         for values, expected in checks:
-            np.array(values, dtype='<f4').tofile(output)
+            output.write_bytes(struct.pack(f'<{len(values)}f', *values))
             assert compare(reference, output, 3)['status'] == expected
 
-        np.array(u + [0, 0, 0], dtype='<f8').tofile(reference)
-        np.array(u + [0, 1e-7, 0], dtype='<f4').tofile(output)
+        reference.write_bytes(struct.pack('<6d', *u, 0, 0, 0))
+        output.write_bytes(struct.pack('<6f', *u, 0, 1e-7, 0))
         assert compare(reference, output, 3)['status'] == 'AC'
-        print(f'{len(checks) + 1}/{len(checks) + 1} judge checks passed')
+        reference.write_bytes(struct.pack('>6d', *(u + v)))
+        output.write_bytes(struct.pack('>6f', *(u + v)))
+        assert compare(reference, output, 3, ref_dtype='>f8', out_dtype='>f4')['status'] == 'AC'
+        print(f'{len(checks) + 2}/{len(checks) + 2} judge checks passed')
 
 
 if __name__ == '__main__':
